@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hlasy – kontrola</title>
+<style>
+  :root { --ink: #3b1f4a; --bg: #fdf7ff; --line: #e6d8f0; --ok: #2e7d32; --warn: #c77700; --bad: #c62828; --acc: #a66bff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Trebuchet MS", Verdana, sans-serif; background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; background: var(--bg); padding: 12px 16px; border-bottom: 2px solid var(--line); z-index: 2; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+  input[type=search] { padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; font: inherit; min-width: 200px; flex: 1; max-width: 360px; }
+  button, select { font: inherit; padding: 7px 12px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+  button.play { width: 44px; height: 40px; padding: 0; font-size: 18px; }
+  button.play.on { background: var(--acc); color: #fff; }
+  main { padding: 8px 16px 40px; }
+  h2 { font-size: 17px; margin: 20px 0 6px; }
+  .row { display: grid; grid-template-columns: 48px 210px 1fr 90px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .id { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .heard { font-size: 12px; color: #7a6a88; }
+  .tag { font-size: 12px; font-weight: bold; text-align: right; }
+  .tag.ok { color: var(--ok); } .tag.unsure { color: var(--warn); } .tag.miss { color: var(--bad); }
+  @media (max-width: 640px) { .row { grid-template-columns: 44px 1fr; } .id { grid-column: 2; } .txt { grid-column: 2; } .tag { grid-column: 2; text-align: left; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hlasy Tatinka – kontrola</h1>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Hľadaj ID alebo text…">
+    <select id="f"><option value="all">všetky</option><option value="unsure">iba neisté</option><option value="miss">iba chýbajúce</option></select>
+    <button id="seq">▶ Prehrať zobrazené za sebou</button>
+    <span id="sum"></span>
+  </div>
+</header>
+<main id="list"></main>
+<script src="data.js"></script>
+<script src="hlasy.js" onerror="window.VOICE_DATA = {}"></script>
+<script>
+const L = window.GAME_DATA.LINES, V = window.VOICE_DATA || {};
+let man = {};
+const ac = new (window.AudioContext || window.webkitAudioContext)();
+const buf = {};
+let cur = null, curBtn = null, seqOn = false;
+async function decode(id) {
+  if (buf[id]) return buf[id];
+  const bin = atob(V[id]), a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return buf[id] = await ac.decodeAudioData(a.buffer);
+}
+function stop() { if (cur) { try { cur.onended = null; cur.stop(); } catch (e) {} } cur = null; if (curBtn) curBtn.classList.remove('on'); curBtn = null; }
+async function play(id, btn) {
+  ac.resume(); stop();
+  if (!V[id]) return;
+  const b = await decode(id), s = ac.createBufferSource();
+  s.buffer = b; s.connect(ac.destination); s.start(); cur = s; curBtn = btn; btn && btn.classList.add('on');
+  return new Promise(r => { s.onended = () => { if (btn) btn.classList.remove('on'); r(); }; });
+}
+function status(id) { if (!V[id]) return 'miss'; const m = man[id]; return m && m.sim < 0.7 ? 'unsure' : 'ok'; }
+function render() {
+  const q = document.getElementById('q').value.toLowerCase(), f = document.getElementById('f').value;
+  const list = document.getElementById('list'); list.innerHTML = '';
+  let sess = 0, shown = 0;
+  const cnt = { ok: 0, unsure: 0, miss: 0 };
+  for (const [id, l] of Object.entries(L)) {
+    const st = status(id); cnt[st]++;
+    if (f !== 'all' && st !== f) continue;
+    if (q && !id.toLowerCase().includes(q) && !l.t.toLowerCase().includes(q)) continue;
+    if (l.s !== sess) { sess = l.s; const h = document.createElement('h2'); h.textContent = 'Sedenie ' + sess; list.appendChild(h); }
+    const r = document.createElement('div'); r.className = 'row'; r.dataset.id = id;
+    const b = document.createElement('button'); b.className = 'play'; b.textContent = V[id] ? '▶' : '–'; b.disabled = !V[id];
+    b.onclick = () => play(id, b);
+    const i = document.createElement('div'); i.className = 'id'; i.textContent = id;
+    const t = document.createElement('div'); t.className = 'txt'; t.textContent = l.t;
+    if (man[id]) { const h = document.createElement('div'); h.className = 'heard'; h.textContent = 'Whisper: ' + (man[id].heard || '–') + (man[id].how !== 'text' ? ' (' + man[id].how + ')' : ''); t.appendChild(h); }
+    const g = document.createElement('div'); g.className = 'tag ' + st;
+    g.textContent = st === 'ok' ? (man[id] ? Math.round(man[id].sim * 100) + ' %' : 'ok') : st === 'unsure' ? 'neisté ' + Math.round(man[id].sim * 100) + ' %' : 'chýba';
+    r.append(b, i, t, g); list.appendChild(r); shown++;
+  }
+  document.getElementById('sum').textContent = `nahraté ${cnt.ok + cnt.unsure} / ${Object.keys(L).length} · neisté ${cnt.unsure} · chýba ${cnt.miss}`;
+}
+document.getElementById('q').oninput = render;
+document.getElementById('f').onchange = render;
+document.getElementById('seq').onclick = async () => {
+  if (seqOn) { seqOn = false; stop(); return; }
+  seqOn = true;
+  for (const r of document.querySelectorAll('.row')) {
+    if (!seqOn) break;
+    const id = r.dataset.id; if (!V[id]) continue;
+    r.scrollIntoView({ block: 'center' });
+    await play(id, r.querySelector('button'));
+    await new Promise(x => setTimeout(x, 250));
+  }
+  seqOn = false;
+};
+fetch('recordings/manifest.json').then(r => r.ok ? r.json() : {}).then(m => { man = m; render(); }).catch(render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#a66bff">
+<title>Zorkina ranná hra</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1638; display: flex; align-items: center; justify-content: center;
+               font-family: "Trebuchet MS", Verdana, sans-serif; overscroll-behavior: none;
+               -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; border: 4px solid #3b1f4a; border-radius: 10px; box-shadow: 0 0 40px #000; touch-action: none; }
+  #hint { color: #c9b3dd; text-align: center; margin-top: 8px; font-size: 13px; }
+  @media (pointer: coarse) { #hint { display: none; } canvas { border-width: 0; border-radius: 0; } }
+  /* telefón na výšku (aj so zámkom otáčania): hru otočíme bokom (vzor z Magury) */
+  canvas.portrait { position: fixed; transform-origin: center center; transform: rotate(90deg); }
+</style>
+</head>
+<body>
+<div>
+  <canvas id="c" width="960" height="600"></canvas>
+  <div id="hint">myš alebo klávesy 1 · 2 · 3 · MEDZERNÍK = ďalej · M = hudba</div>
+</div>
+<script src="data.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="hlasy.js?v=1" onerror="window.VOICE_DATA = window.VOICE_DATA || {}"></script>
+<script>
+'use strict';
+const G = window.GAME_DATA, LINES = G.LINES;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 960, H = 600;
+const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const params = new URLSearchParams(location.search);
+const AUTO = params.has('auto');                       // automatický test: hra ťuká sama
+const SPEED = AUTO ? (+params.get('speed') || 12) : 1; // zrýchlený čas pri teste
+let DEBUG = params.has('debug');
+const OUTLINE = '#3b1f4a';
+const PAL = { pink: '#ff7eb6', purple: '#a66bff', teal: '#3fd0c9', yellow: '#ffd23f', green: '#4caf50', card: '#fffaf0' };
+const RAINBOW = ['#ff4d4d', '#ff9f1c', '#ffd23f', '#4caf50', '#3fa9f5', '#5b5bd6', '#a66bff'];
+const PASTEL = ['#ffe0ef', '#e9dcff', '#d4f6f2', '#fff1bf', '#dff3d8'];
+
+// ================== UKLADANIE (localStorage) ==================
+const KEY = 'zorka_v1';
+function pad(n) { return String(n).padStart(2, '0'); }
+function dateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function today() { return params.get('date') || dateKey(new Date()); }
+function dayShift(key, n) { const [y, m, d] = key.split('-').map(Number); return dateKey(new Date(y, m - 1, d + n)); }
+let store = { settings: {}, used: {}, phr: {}, days: {}, progress: null, seedShift: {} };
+try { if (!AUTO) Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+store.settings = Object.assign({}, G.DEFAULT_SETTINGS, store.settings);
+if (store.settings.debug) DEBUG = true;
+function save() { if (AUTO) return; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+function dayRec() { const k = today(); return store.days[k] || (store.days[k] = {}); }
+
+// ================== NÁHODA (seed = dátum, mulberry32 ako v Magure) ==================
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+let rng = mulberry32(1);
+function seedToday() { rng = mulberry32(hashStr(today() + ':' + (store.seedShift[today()] || 0))); }
+const rand = () => rng();
+const pick = a => a[Math.floor(rand() * a.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const fx = Math.random; // čisto vizuálna náhoda (iskry, konfety) – neovplyvní otázky
+
+// ================== ZVUK ==================
+let ac = null, master, musicBus, sfxBus, voiceBus, musicOn = store.settings.music;
+function initAudio() {
+  if (ac) return;
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.connect(ac.destination);
+    musicBus = ac.createGain(); musicBus.gain.value = musicOn ? 1 : 0; musicBus.connect(master);
+    sfxBus = ac.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
+    voiceBus = ac.createGain(); voiceBus.gain.value = 1.15; voiceBus.connect(master);
+  } catch (e) { ac = null; }
+}
+function unlockAudio() {
+  initAudio();
+  try { if (ac && ac.state !== 'running') ac.resume(); } catch (e) {}
+  try { // iOS: speechSynthesis treba prvýkrát spustiť z dotyku
+    if (!unlockAudio.done && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+  } catch (e) {}
+  unlockAudio.done = true;
+}
+function beep(freq, dur, type = 'square', vol = 0.06, slide = 0, delay = 0, bus) {
+  if (!ac) return;
+  try {
+    const t0 = ac.currentTime + delay;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (slide) o.frequency.linearRampToValueAtTime(Math.max(20, freq + slide), t0 + dur);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(bus || sfxBus); o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch (e) {}
+}
+function noise(dur, vol = 0.1, delay = 0, hp = 800) {
+  if (!ac) return;
+  try {
+    const t0 = ac.currentTime + delay, n = Math.floor(ac.sampleRate * dur);
+    const b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
+    s.buffer = b; s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t0);
+  } catch (e) {}
+}
+const sfx = {
+  pop: (d = 0) => beep(520 + fx() * 200, 0.08, 'square', 0.05, 380, d),
+  tada: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, i === 3 ? 0.35 : 0.12, 'square', 0.06, 0, i * 0.09)),
+  boing: () => { beep(180, 0.35, 'triangle', 0.14, 260); beep(300, 0.25, 'sine', 0.06, -150, 0.12); },
+  step: (d = 0) => noise(0.07, 0.06, d, 1500),
+  puk: () => { noise(0.08, 0.2, 0, 400); beep(900, 0.06, 'square', 0.05, -500); },
+  fanfare: () => [392, 523, 659, 784, 659, 784, 1046].forEach((f, i) => beep(f, i === 6 ? 0.5 : 0.14, 'square', 0.07, 0, i * 0.12)),
+  drum: (d = 0) => { beep(110, 0.18, 'sine', 0.35, -60, d); noise(0.06, 0.08, d, 2000); },
+  sparkle: () => [1568, 2093, 2637].forEach((f, i) => beep(f, 0.08, 'triangle', 0.03, 0, i * 0.05)),
+  whoosh: () => noise(0.5, 0.06, 0, 600),
+  tick: () => beep(1200, 0.03, 'square', 0.025),
+  bang: (d = 0) => { noise(0.35, 0.12, d, 300); beep(200 + fx() * 300, 0.3, 'triangle', 0.04, -150, d); },
+  clap: () => { for (let i = 0; i < 10; i++) noise(0.05, 0.1, i * 0.09 + fx() * 0.03, 1200); },
+};
+
+// --- chiptune hudba v pozadí: 8 taktov, C dur, 110 BPM (generovaná, nie súbor) ---
+const CHORDS = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62], [60, 64, 67], [57, 60, 64], [53, 57, 62], [55, 60, 64]];
+const ARP = [0, 1, 2, 1, 2, 1, 0, 1];
+const BEAT = 60 / 110;
+let musicPlaying = false, musicNext = 0, musicStep = 0, duckLevel = 1, danceUntil = 0;
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+function musicStart() { if (!ac || musicPlaying) return; musicPlaying = true; musicNext = ac.currentTime + 0.1; musicStep = 0; }
+function musicTick() {
+  if (!ac || !musicPlaying) return;
+  while (musicNext < ac.currentTime + 0.25) {
+    const bar = Math.floor(musicStep / 8) % 8, e = musicStep % 8, ch = CHORDS[bar];
+    const vol = (performance.now() < danceUntil ? 0.05 : 0.022);
+    const note = bar === 7 && e >= 4 ? ch[0] + 12 : ch[ARP[e]] + 12;
+    if (!(bar === 7 && e > 4)) beep(mf(note), BEAT * 0.42, 'square', vol * 0.8, 0, musicNext - ac.currentTime, musicBus);
+    if (e % 4 === 0) beep(mf(ch[0] - 12), BEAT * 0.9, 'triangle', vol * 2.2, 0, musicNext - ac.currentTime, musicBus);
+    if (e % 2 === 1 && performance.now() < danceUntil) noise(0.03, 0.04, musicNext - ac.currentTime, 5000);
+    musicNext += BEAT / 2; musicStep++;
+  }
+}
+function duck(on) {
+  duckLevel = on ? 0.3 : 1;
+  if (!ac) return;
+  try { musicBus.gain.setTargetAtTime(musicOn ? duckLevel : 0, ac.currentTime, 0.08); } catch (e) {}
+}
+function setMusic(on) { musicOn = on; store.settings.music = on; save(); duck(duckLevel < 1); }
+
+// ================== HLAS: nahrávky Tatinka + náhradný syntetický hlas ==================
+const voices = {};
+let voicesTotal = 0, voicesDone = 0;
+function loadVoices() {
+  const data = window.VOICE_DATA || {};
+  const ids = Object.keys(data); voicesTotal = ids.length;
+  if (!ac || !ids.length) { voicesDone = voicesTotal; return; }
+  let i = 0;
+  (function next() { // po kúskoch, aby sa slniečko plynulo rozsvecovalo
+    const end = Math.min(ids.length, i + 12);
+    for (; i < end; i++) {
+      const id = ids[i];
+      try {
+        const bin = atob(data[id]), buf = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) buf[k] = bin.charCodeAt(k);
+        const done = () => { voicesDone++; };
+        const p = ac.decodeAudioData(buf.buffer, b => { voices[id] = b; done(); }, done);
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) { voicesDone++; }
+    }
+    if (i < ids.length) setTimeout(next, 0);
+  })();
+}
+let ttsVoiceSk = null, ttsVoiceEn = null;
+function pickTtsVoices() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    ttsVoiceSk = vs.find(v => /^sk/i.test(v.lang)) || vs.find(v => /^cs/i.test(v.lang)) || null;
+    ttsVoiceEn = vs.find(v => /^en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  } catch (e) {}
+}
+if (window.speechSynthesis) { pickTtsVoices(); speechSynthesis.onvoiceschanged = pickTtsVoices; }
+
+let sayTok = 0, curSrc = null, curDone = null, subtitle = null, speaking = false;
+const missingHeard = new Set();
+function stopVoice() {
+  sayTok++;
+  if (curSrc) { try { curSrc.onended = null; curSrc.stop(); } catch (e) {} curSrc = null; }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  if (curDone) { const d = curDone; curDone = null; d(); }
+  subtitle = null; speaking = false; duck(false);
+}
+const wait = ms => new Promise(r => setTimeout(r, ms / SPEED));
+function lineText(id) { return (LINES[id] ? LINES[id].t : id).replace(/\s*\(.*?\)\s*/g, ' ').trim(); }
+function playOne(id) {
+  return new Promise(resolve => {
+    let finished = false;
+    const done = () => { if (finished) return; finished = true; if (curDone === done) curDone = null; resolve(); };
+    curDone = done;
+    if (AUTO) { subtitle = { text: lineText(id), id, missing: !voices[id] }; setTimeout(done, 40); return; }
+    if (voices[id] && ac) {
+      try {
+        const src = ac.createBufferSource(); src.buffer = voices[id]; src.connect(voiceBus);
+        src.onended = done; src.start(); curSrc = src;
+        setTimeout(done, voices[id].duration * 1000 + 600);
+        subtitle = DEBUG ? { text: lineText(id), id } : null;
+        return;
+      } catch (e) {}
+    }
+    // náhradný hlas: speechSynthesis sk-SK (cs-CZ), anglické slová po anglicky + titulok
+    missingHeard.add(id);
+    const text = lineText(id).replace(/…/g, '');
+    subtitle = { text: lineText(id), id, missing: true };
+    const guard = setTimeout(done, 1200 + text.length * 85);
+    try {
+      if (!window.speechSynthesis || !text) { clearTimeout(guard); setTimeout(done, 300 + text.length * 60); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      const en = /^W_EN_/.test(id);
+      u.lang = en ? 'en-GB' : (ttsVoiceSk ? ttsVoiceSk.lang : 'sk-SK');
+      const v = en ? ttsVoiceEn : ttsVoiceSk; if (v) u.voice = v;
+      u.rate = 0.95; u.pitch = 1.05;
+      u.onend = () => { clearTimeout(guard); done(); };
+      u.onerror = () => { clearTimeout(guard); done(); };
+      speechSynthesis.speak(u);
+    } catch (e) { clearTimeout(guard); done(); }
+  });
+}
+// say(ids[], {gap}) – prehrá vety za sebou, Promise po skončení (true) alebo prerušení (false)
+async function say(ids, opt = {}) {
+  if (!Array.isArray(ids)) ids = [ids];
+  ids = ids.filter(Boolean);
+  stopVoice();
+  const tok = sayTok;
+  speaking = true; duck(true);
+  for (let i = 0; i < ids.length; i++) {
+    if (tok !== sayTok) return false;
+    await playOne(ids[i]);
+    if (tok !== sayTok) return false;
+    if (i < ids.length - 1) {
+      const joined = /…$/.test(LINES[ids[i]] ? LINES[ids[i]].t : '') || /,$/.test(LINES[ids[i]] ? LINES[ids[i]].t : '');
+      await wait(opt.gap != null ? opt.gap * 1000 : joined ? 150 : 380);
+    }
+  }
+  if (tok !== sayTok) return false;
+  speaking = false; subtitle = null; duck(false);
+  return true;
+}
+
+// ================== OBRÁZKY (Twemoji SVG -> malé plátna) ==================
+const IMG = {};
+let imgsTotal = 0, imgsDone = 0;
+function loadImages() {
+  const all = window.EMOJI_SVG || {};
+  for (const [name, svg0] of Object.entries(all)) {
+    imgsTotal++;
+    const svg = svg0.replace('<svg ', '<svg width="256" height="256" ');
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      c.getContext('2d').drawImage(im, 0, 0, 256, 256); IMG[name] = c; imgsDone++;
+    };
+    im.onerror = () => { imgsDone++; };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+}
+function emoji(name, x, y, size, rot = 0, alpha = 1) {
+  const im = IMG[name]; if (!im) return;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); if (rot) ctx.rotate(rot);
+  ctx.drawImage(im, -size / 2, -size / 2, size, size); ctx.restore();
+}
+
+// ================== KRESLENIE: základ ==================
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOutBack = k => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const easeInOut = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function txt(s, x, y, size, color = '#fff', align = 'center', stroke = OUTLINE) {
+  ctx.font = `bold ${size}px "Trebuchet MS", Verdana, sans-serif`;
+  ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  if (stroke) { ctx.lineWidth = Math.max(3, size / 6); ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = color; ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function fillStroke(fill, lw = 4, stroke = OUTLINE) { if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.stroke(); } }
+function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+function starPath(x, y, r, r2 = r * 0.5, n = 5, rot = -Math.PI / 2) {
+  ctx.beginPath();
+  for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = i % 2 ? r2 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath();
+}
+
+let T = 0; // globálny čas animácií (s)
+
+// --- pozadia (procedurálne, ako Magura) ---
+function sky(top = '#8fd3ff', bottom = '#e6f7ff') {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, top); g.addColorStop(1, bottom);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function clouds(alpha = 0.9, n = 5, yy = 70) {
+  ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+  for (let i = 0; i < n; i++) {
+    const x = ((i * 240 + T * (8 + i * 2)) % (W + 300)) - 150, y = yy + (i * 47) % 110;
+    ctx.beginPath(); ctx.arc(x, y, 24, 0, 7); ctx.arc(x + 28, y - 12, 30, 0, 7); ctx.arc(x + 60, y, 24, 0, 7); ctx.rect(x, y, 60, 24); ctx.fill();
+  }
+}
+function rainbow(cx = W / 2, cy = 640, r0 = 560, band = 26, alpha = 1) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  RAINBOW.forEach((c, i) => { ctx.beginPath(); ctx.arc(cx, cy, r0 - i * band, Math.PI, 0); ctx.lineWidth = band + 1; ctx.strokeStyle = c; ctx.stroke(); });
+  ctx.restore();
+}
+function hills(c1 = '#8fdc7a', c2 = '#6cc35a') {
+  ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(0, 470); ctx.quadraticCurveTo(240, 400, 520, 460); ctx.quadraticCurveTo(760, 510, 960, 440); ctx.lineTo(960, 600); ctx.lineTo(0, 600); ctx.fill();
+  ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(0, 520); ctx.quadraticCurveTo(300, 480, 600, 525); ctx.quadraticCurveTo(800, 550, 960, 510); ctx.lineTo(960, 600); ctx.lineTo(0, 600); ctx.fill();
+}
+function sceneRainbow() { sky('#9fdcff', '#fdf1ff'); clouds(); rainbow(); hills('#a6e88f', '#7fd36b'); }
+function tree(x, y, s = 1) {
+  ctx.fillStyle = '#8d5a2b'; ctx.fillRect(x - 8 * s, y - 50 * s, 16 * s, 50 * s);
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3; ctx.strokeRect(x - 8 * s, y - 50 * s, 16 * s, 50 * s);
+  ctx.beginPath(); ctx.arc(x, y - 75 * s, 38 * s, 0, 7); ctx.arc(x - 28 * s, y - 55 * s, 26 * s, 0, 7); ctx.arc(x + 28 * s, y - 55 * s, 26 * s, 0, 7);
+  fillStroke('#4fbf5a', 3);
+}
+function sceneZoo() {
+  sky(); clouds(0.85, 4, 60);
+  ctx.fillStyle = '#fff3a0'; circle(860, 80, 40); ctx.fill();
+  hills();
+  tree(70, 470, 1.2); tree(905, 455, 1.1); tree(300, 440, 0.7); tree(660, 455, 0.8);
+  // plot zoo
+  for (let x = 10; x < W; x += 46) { rrect(x, 520, 16, 70, 4); fillStroke('#c98a4b', 3); }
+  ctx.fillStyle = '#b0743c'; ctx.fillRect(0, 538, W, 10); ctx.fillRect(0, 568, W, 10);
+}
+function sceneNight() {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120a2e'); g.addColorStop(1, '#3b1f6a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) {
+    const x = (i * 197) % W, y = (i * 113) % 380, a = 0.45 + 0.4 * Math.sin(T * 0.8 + i);
+    ctx.fillStyle = `rgba(255,250,210,${a})`; starPath(x, y, 5, 2); ctx.fill();
+  }
+  ctx.fillStyle = '#fff6c0'; circle(760, 140, 70); ctx.fill();
+  ctx.fillStyle = '#25154d'; circle(800, 120, 62); ctx.fill();
+}
+const SCENES = { rainbow: sceneRainbow, zoo: sceneZoo, night: sceneNight,
+  snow: () => { sky('#bfe6ff', '#ffffff'); hills('#ffffff', '#eef6ff'); }, book: () => { sky('#c98a4b', '#8d5a2b'); } };
+
+// --- jednorožec Duháčik (vlastný dizajn: biely, dúhová hriva, veľké oči, ružové líčka) ---
+function drawUnicorn(x, y, s, o = {}) {
+  const t = o.t != null ? o.t : T, mane = o.mane || RAINBOW, pose = o.pose || 'idle';
+  ctx.save(); ctx.translate(x, y); ctx.scale(o.flip ? -s : s, s);
+  let bob = 0, leg = 0, head = 0, sx = 1, sy = 1, mouth = 0, frontUp = 0, wing = 0, blink = (t % 4) < 0.12;
+  switch (pose) {
+    case 'run': leg = Math.sin(t * 9) * 0.55; bob = -Math.abs(Math.sin(t * 9)) * 9; break;
+    case 'jump': bob = -Math.abs(Math.sin(t * 4.2)) * 70; leg = 0.35; break;
+    case 'happy': bob = -Math.abs(Math.sin(t * 7)) * 22; head = Math.sin(t * 7) * 0.1; break;
+    case 'dance': bob = -Math.abs(Math.sin(t * 6)) * 20; head = Math.sin(t * 6) * 0.25; ctx.rotate(Math.sin(t * 3) * 0.12); frontUp = 0.5 + 0.5 * Math.sin(t * 6); break;
+    case 'shake': ctx.translate(Math.sin(t * 38) * 6, 0); head = Math.sin(t * 38) * 0.18; break;
+    case 'stretch': { const k = Math.abs(Math.sin(t * 1.4)); sy = 1 + 0.25 * k; sx = 1 - 0.08 * k; head = -0.25 * k; break; }
+    case 'roar': head = -0.35 - 0.06 * Math.sin(t * 25); mouth = 1; break;
+    case 'flap': wing = Math.sin(t * 10); bob = -10 - 8 * Math.sin(t * 10); break;
+    case 'meow': head = 0.15 * Math.sin(t * 2); mouth = 0.5 + 0.5 * Math.sin(t * 3); break;
+    case 'statue': break;
+    case 'spin': head = Math.sin(t * 3) * 0.5; break;
+    case 'clap': frontUp = 0.6 + 0.4 * Math.sin(t * 12); bob = -6; break;
+    case 'yawn': mouth = 0.6 + 0.4 * Math.sin(t * 1.5); head = -0.25; blink = true; break;
+    case 'scratch': frontUp = 1; head = 0.18 + 0.05 * Math.sin(t * 18); break;
+    case 'tickle': ctx.rotate(Math.sin(t * 14) * 0.08); mouth = 0.6; bob = -Math.abs(Math.sin(t * 14)) * 6; break;
+    default: bob = Math.sin(t * 2) * 2;
+  }
+  ctx.translate(0, bob); ctx.scale(sx, sy);
+  const lw = 4 / s;
+  ctx.lineJoin = ctx.lineCap = 'round';
+  // chvost
+  mane.forEach((c, i) => {
+    ctx.beginPath(); ctx.moveTo(-70, -95);
+    ctx.quadraticCurveTo(-115 - i * 3, -95 + Math.sin(t * 5 + i) * 8, -105 - i * 2, -30 + i * 5);
+    ctx.lineWidth = 9; ctx.strokeStyle = c; ctx.stroke();
+  });
+  const legAt = (lx, a, up = 0) => {
+    ctx.save(); ctx.translate(lx, -55); ctx.rotate(a - up * 1.1);
+    rrect(-9, 0, 18, 56 - up * 12, 7); fillStroke('#ffffff', lw);
+    rrect(-10, 44 - up * 12, 20, 13, 5); fillStroke('#c9a7ff', lw);
+    ctx.restore();
+  };
+  legAt(-48, -leg); legAt(-28, leg);
+  // krídla (pri mávaní)
+  if (pose === 'flap') {
+    ctx.save(); ctx.translate(-5, -110); ctx.rotate(-0.6 + wing * 0.5);
+    ctx.beginPath(); ctx.ellipse(-30, -10, 45, 18, -0.4, 0, 7); fillStroke('#ffe0ef', lw); ctx.restore();
+  }
+  // telo
+  ctx.beginPath(); ctx.ellipse(-5, -88, 78, 44, 0, 0, Math.PI * 2); fillStroke('#ffffff', lw);
+  legAt(28, leg, frontUp); legAt(50, -leg, frontUp * 0.6);
+  // krk + hlava
+  ctx.save(); ctx.translate(48, -110); ctx.rotate(head);
+  ctx.beginPath(); ctx.moveTo(-14, 18); ctx.lineTo(4, -48); ctx.lineTo(34, -40); ctx.lineTo(28, 22); ctx.closePath(); fillStroke('#ffffff', lw);
+  // hriva
+  mane.forEach((c, i) => { circle(-8 + i * 1.5, -58 + i * 11, 13); fillStroke(c, 0); });
+  ctx.beginPath(); ctx.ellipse(30, -62, 40, 30, 0.15, 0, 7); fillStroke('#ffffff', lw);   // hlava
+  ctx.beginPath(); ctx.ellipse(58, -52, 20, 17, 0.2, 0, 7); fillStroke('#ffe9f3', lw);   // papuľka
+  circle(62, -55, 2.6); ctx.fillStyle = OUTLINE; ctx.fill();
+  if (mouth > 0) { ctx.beginPath(); ctx.ellipse(56, -40, 7, 3 + mouth * 7, 0, 0, 7); fillStroke('#c23b6b', lw * 0.6); }
+  else { ctx.beginPath(); ctx.arc(52, -46, 8, 0.2, Math.PI - 0.6); ctx.lineWidth = lw * 0.7; ctx.strokeStyle = OUTLINE; ctx.stroke(); }
+  // roh
+  ctx.beginPath(); ctx.moveTo(18, -86); ctx.lineTo(34, -138); ctx.lineTo(40, -84); ctx.closePath(); fillStroke('#ffd23f', lw);
+  ctx.beginPath(); for (let k = 0; k < 3; k++) { ctx.moveTo(22 + k * 3, -98 - k * 12); ctx.lineTo(39 - k * 1, -95 - k * 12); } ctx.lineWidth = lw * 0.6; ctx.strokeStyle = '#e0a800'; ctx.stroke();
+  // ucho
+  ctx.beginPath(); ctx.moveTo(4, -80); ctx.lineTo(0, -112); ctx.lineTo(18, -88); ctx.closePath(); fillStroke('#ffffff', lw);
+  // oko
+  if (blink) { ctx.beginPath(); ctx.moveTo(18, -66); ctx.quadraticCurveTo(28, -60, 38, -66); ctx.lineWidth = lw; ctx.strokeStyle = OUTLINE; ctx.stroke(); }
+  else {
+    ctx.beginPath(); ctx.ellipse(28, -68, 11, 14, 0, 0, 7); fillStroke(OUTLINE, 0);
+    circle(32, -73, 4.5); ctx.fillStyle = '#fff'; ctx.fill(); circle(25, -63, 2); ctx.fill();
+  }
+  circle(40, -48, 8); ctx.fillStyle = 'rgba(255,126,182,0.6)'; ctx.fill(); // líčko
+  ctx.restore();
+  ctx.restore();
+}
+
+// --- smajlíky, fajka, X ---
+function drawSmiley(x, y, r, mood, k = 1) { // mood: 'good' | 'meh'; k: úsmev 0..1 (pre "Nič moc" -> usmeje sa)
+  const good = mood === 'good';
+  if (good) { ctx.save(); ctx.globalAlpha = 0.35 + 0.15 * Math.sin(T * 3); circle(x, y, r * 1.25); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.restore(); }
+  circle(x, y, r); fillStroke(good ? '#ffd23f' : `rgb(${lerp(140, 255, k * 0.9) | 0},${lerp(190, 215, k) | 0},${lerp(235, 80, k) | 0})`, 5);
+  ctx.fillStyle = OUTLINE;
+  ctx.beginPath(); ctx.ellipse(x - r * 0.33, y - r * 0.2, r * 0.1, r * 0.15, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + r * 0.33, y - r * 0.2, r * 0.1, r * 0.15, 0, 0, 7); ctx.fill();
+  const smile = good ? 1 : lerp(-0.7, 0.9, k);
+  ctx.beginPath(); ctx.moveTo(x - r * 0.45, y + r * 0.3); ctx.quadraticCurveTo(x, y + r * 0.3 + smile * r * 0.45, x + r * 0.45, y + r * 0.3);
+  ctx.lineWidth = r * 0.1; ctx.strokeStyle = OUTLINE; ctx.lineCap = 'round'; ctx.stroke();
+  if (good || k > 0.6) { circle(x - r * 0.58, y + r * 0.12, r * 0.12); circle(x + r * 0.58, y + r * 0.12, r * 0.12); ctx.fillStyle = 'rgba(255,126,182,0.55)'; ctx.fill(); }
+}
+function drawYes(x, y, r) {
+  circle(x, y, r); fillStroke('#4caf50', 5);
+  ctx.beginPath(); ctx.moveTo(x - r * 0.45, y + r * 0.02); ctx.lineTo(x - r * 0.12, y + r * 0.36); ctx.lineTo(x + r * 0.5, y - r * 0.35);
+  ctx.lineWidth = r * 0.2; ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+}
+function drawNo(x, y, r) {
+  circle(x, y, r); fillStroke('#ef4b4b', 5);
+  ctx.beginPath(); ctx.moveTo(x - r * 0.38, y - r * 0.38); ctx.lineTo(x + r * 0.38, y + r * 0.38); ctx.moveTo(x + r * 0.38, y - r * 0.38); ctx.lineTo(x - r * 0.38, y + r * 0.38);
+  ctx.lineWidth = r * 0.2; ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; ctx.stroke();
+}
+function drawSun(x, y, r, glow = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(T * 0.3);
+  for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(r * 0.95, -10); ctx.lineTo(r * 1.35, 0); ctx.lineTo(r * 0.95, 10); ctx.closePath(); fillStroke(`rgba(255,${180 + 40 * glow | 0},60,${0.35 + 0.65 * glow})`, 3); }
+  ctx.restore();
+  circle(x, y, r); fillStroke(`rgb(255,${lerp(170, 215, glow) | 0},${lerp(120, 63, glow) | 0})`, 5);
+  ctx.globalAlpha = 0.3 + 0.7 * glow;
+  drawSmileyFace(x, y, r);
+  ctx.globalAlpha = 1;
+}
+function drawSmileyFace(x, y, r) {
+  ctx.fillStyle = OUTLINE;
+  ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.15, r * 0.08, r * 0.13, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + r * 0.3, y - r * 0.15, r * 0.08, r * 0.13, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y + r * 0.05, r * 0.45, 0.3, Math.PI - 0.3); ctx.lineWidth = r * 0.09; ctx.strokeStyle = OUTLINE; ctx.lineCap = 'round'; ctx.stroke();
+  circle(x - r * 0.55, y + r * 0.2, r * 0.12); circle(x + r * 0.55, y + r * 0.2, r * 0.12); ctx.fillStyle = 'rgba(255,126,182,0.6)'; ctx.fill();
+}
+
+// ================== ČASTICE (konfety, iskry, ohňostroj) ==================
+let parts = [];
+function confetti(n = 80, x = null, y = -10) {
+  for (let i = 0; i < n; i++) parts.push({ t: 'c', x: x != null ? x + (fx() - 0.5) * 60 : fx() * W, y: y + (fx() - 0.5) * 20, vx: (fx() - 0.5) * (x != null ? 420 : 120), vy: x != null ? -fx() * 420 : fx() * 120, life: 3 + fx() * 2, c: pick2(RAINBOW), r: fx() * 6, s: 6 + fx() * 6 });
+}
+function sparks(x, y, n = 20, colors = ['#ffd23f', '#fff', '#ff7eb6']) {
+  for (let i = 0; i < n; i++) { const a = fx() * Math.PI * 2, v = 120 + fx() * 260; parts.push({ t: 's', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + fx() * 0.5, c: pick2(colors), s: 6 + fx() * 8 }); }
+}
+function firework(x, y) { sfx.bang(); sparks(x, y, 40, [pick2(RAINBOW), pick2(RAINBOW), '#fff']); }
+function pick2(a) { return a[Math.floor(fx() * a.length)]; }
+function updateParts(dt) {
+  for (const p of parts) {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.t === 'c') { p.vy += 260 * dt; p.vx *= 0.99; p.r += dt * 6; } else { p.vy += 200 * dt; p.vx *= 0.96; p.vy *= 0.96; }
+  }
+  parts = parts.filter(p => p.life > 0 && p.y < H + 40);
+}
+function drawParts() {
+  for (const p of parts) {
+    ctx.save(); ctx.globalAlpha = clamp(p.life * 2, 0, 1); ctx.fillStyle = p.c; ctx.translate(p.x, p.y);
+    if (p.t === 'c') { ctx.rotate(p.r); ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }
+    else { starPath(0, 0, p.s, p.s * 0.45, 4); ctx.fill(); }
+    ctx.restore();
+  }
+}
+// odozva na každý dotyk do 100 ms: krúžok v mieste ťuknutia
+let ripples = [];
+function drawRipples(dt) {
+  ripples = ripples.filter(r => (r.t += dt) < 0.45);
+  for (const r of ripples) { ctx.save(); ctx.globalAlpha = 1 - r.t / 0.45; circle(r.x, r.y, 14 + r.t * 90); ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); }
+}
+
+// ================== VÝBER VIET A OTÁZOK ==================
+function phrUsed(day) { return store.phr[day] || (store.phr[day] = []); }
+// náhodne bez opakovania v rámci rána, včerajšie majú nižšiu váhu, vtipné najviac 3x za ráno, prvá je povinná
+function pickPhrase(bank, funny = [], first = null) {
+  const used = phrUsed(today()), y = new Set(store.phr[dayShift(today(), -1)] || []);
+  let id;
+  if (first && !used.includes(first)) id = first;
+  else {
+    const funnyUsed = used.filter(u => funny.includes(u)).length;
+    let pool = bank.filter(b => !used.includes(b) && !(funny.includes(b) && funnyUsed >= 3));
+    if (!pool.length) pool = bank.filter(b => !funny.includes(b) || funnyUsed < 3);
+    if (!pool.length) pool = bank;
+    const w = pool.map(b => y.has(b) ? 0.3 : 1), sum = w.reduce((a, b) => a + b, 0);
+    let r = Math.random() * sum; id = pool[pool.length - 1];
+    for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) { id = pool[i]; break; } }
+  }
+  used.push(id); save();
+  return id;
+}
+function recentCorrect(kind) {
+  const s = new Set();
+  for (const d of [1, 2]) (store.used[dayShift(today(), -d)] || {})[kind]?.forEach(i => s.add(i));
+  return s;
+}
+function diffPlan(n, first1) {
+  const mode = store.settings.difficulty;
+  let p = mode === 'easy' ? [1, 1, 1, 2, 2] : mode === 'hard' ? [1, 2, 2, 3, 3] : [1, 1, 2, 2, 3];
+  return first1 ? p.slice(1, n) : p.slice(0, n);
+}
+function pickDistractors(bank, correct, d, n = 2) {
+  const others = bank.filter(a => a.id !== correct.id && a.id !== 'unicorn');
+  let out = [];
+  if (d === 1) { // ľahko rozlíšiteľné: iné skupiny, navzájom rôzne
+    const pool = shuffle(others.filter(a => a.group !== correct.group && a.difficulty <= 2));
+    for (const a of pool) if (out.length < n && !out.some(o => o.group === a.group)) out.push(a);
+  } else if (d === 3) { // ťažšie: tá istá skupina
+    out = shuffle(others.filter(a => a.group === correct.group)).slice(0, n);
+  } else {
+    out = shuffle(others.filter(a => a.group === correct.group)).slice(0, 1);
+  }
+  for (const a of shuffle(others)) if (out.length < n && !out.includes(a) && a.group !== correct.group) out.push(a);
+  for (const a of shuffle(others)) if (out.length < n && !out.includes(a)) out.push(a);
+  return out;
+}
+const PICKERS = {
+  animals(level) {
+    const bank = G.ANIMALS.filter(a => !a.bonusOnly);
+    const uni = bank.find(a => a.id === 'unicorn');
+    const recent = recentCorrect('animals');
+    const qs = [{ item: uni, d: 1, options: shuffle([uni, ...pickDistractors(bank.filter(a => a.difficulty === 1), uni, 1)]) }];
+    const chosen = new Set(['unicorn']);
+    for (const d of diffPlan(level.count, true)) {
+      let pool = bank.filter(a => a.difficulty === d && !chosen.has(a.id) && !recent.has(a.id));
+      if (!pool.length) pool = bank.filter(a => a.difficulty === d && !chosen.has(a.id)); // banka došla -> história sa nuluje
+      const item = pick(pool); chosen.add(item.id);
+      qs.push({ item, d, options: shuffle([item, ...pickDistractors(bank, item, d)]) });
+    }
+    return qs;
+  },
+};
+function animalLangFor(qi) { const l = store.settings.animalLang; return l === 'mix' ? (qi % 2 ? 'sk' : 'en') : l; }
+const VOICE = {
+  emoji: {
+    ask(q, qi) { const A = q.item.id.toUpperCase(); return animalLangFor(qi) === 'en' ? ['Q_ANIMAL', `W_EN_${A}_Q`] : ['Q_ANIMAL', `W_${A}`]; },
+    name(q, qi) { const A = q.item.id.toUpperCase(); return animalLangFor(qi) === 'en' ? ['SAY_YES', `W_EN_${A}`, 'SAY_IS', `W_${A}`] : ['SAY_THATS', `W_${A}`]; },
+    fact(q) { const id = 'FACT_' + q.item.id.toUpperCase(); return LINES[id] ? id : null; },
+    label(q, qi) { return animalLangFor(qi) === 'en' ? `Ktoré zvieratko je ${q.item.en[0].toUpperCase() + q.item.en.slice(1)}?` : `Ktoré zvieratko je ${q.item.sk}?`; },
+  },
+};
+
+// ================== HRA: stav dňa ==================
+const LEVELS = G.LEVELS.filter(l => l.ready);
+const game = { running: false, elapsed: 0, levelIdx: 0, qIdx: 0, stars: [], nos: 0, mood: null, questions: {}, correctCount: 0, timeUp: false, warmupsUsed: [] };
+function totalStars() { return LEVELS.reduce((s, l) => s + l.count, 0); }
+function buildQuestions(li) {
+  if (game.questions[li]) return game.questions[li];
+  const lvl = LEVELS[li];
+  seedToday(); for (let k = 0; k < li * 17; k++) rand(); // každý level má vlastnú, ale stálu postupnosť
+  const qs = PICKERS[lvl.picker](lvl);
+  game.questions[li] = qs;
+  const u = store.used[today()] || (store.used[today()] = {});
+  u[lvl.id] = qs.map(q => q.item.id); save();
+  return qs;
+}
+function saveProgress(step) {
+  store.progress = { date: today(), step, levelIdx: game.levelIdx, qIdx: game.qIdx, stars: game.stars, elapsed: game.elapsed,
+    nos: game.nos, mood: game.mood, correctCount: game.correctCount };
+  save();
+}
+function resumable() { const p = store.progress; return p && p.date === today() && p.step === 'level' && !dayRec().done; }
+
+// ================== STAVOVÝ AUTOMAT ==================
+let cur = null, curName = '', stTok = 0, stT = 0;
+const S = {};
+window.__trace = [];
+function go(name, arg) {
+  stopVoice();
+  stTok++; stT = 0; curName = name; cur = S[name];
+  window.__trace.push(name);
+  buttons = [];
+  if (cur.enter) cur.enter(arg);
+}
+const alive = tok => tok === stTok;
+// prechod levelov: jednorožec prebehne cez obrazovku a "zotrie" starú scénu dúhou
+let wipe = null;
+function goWipe(name, arg) { if (wipe) return; sfx.whoosh(); wipe = { t: 0, name, arg, switched: false }; }
+function drawWipe(dt) {
+  if (!wipe) return;
+  wipe.t += dt / 1.5;
+  const k = easeInOut(clamp(wipe.t, 0, 1)), front = lerp(-300, W + 1400, k);
+  if (!wipe.switched && front > W + 200) { wipe.switched = true; go(wipe.name, wipe.arg); }
+  const left = wipe.switched ? front - 1300 : -10;
+  ctx.save();
+  RAINBOW.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(left, i * (H / 7), Math.max(0, front - left - 80), H / 7 + 1); });
+  ctx.restore();
+  drawUnicorn(front - 60, 360 + Math.sin(T * 10) * 6, 1.2, { pose: 'run' });
+  if (wipe.t >= 1) wipe = null;
+}
+
+// tlačidlá aktuálneho stavu (zásah, kreslenie rieši stav)
+let buttons = [];
+function btn(id, x, y, r, extra = {}) { const b = Object.assign({ id, x, y, r }, extra); buttons.push(b); return b; }
+function hitButton(x, y) { return buttons.find(b => !b.off && (b.w ? Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2 : Math.hypot(x - b.x, y - b.y) <= b.r)); }
+
+// --- spoločné UI ---
+const MUTE = { x: 42, y: 40, r: 26 }, GEAR = { x: W - 34, y: 34, r: 22 };
+let gearHold = null;
+function drawCorner() {
+  if (curName === 'boot' || curName === 'start') return;
+  ctx.save(); ctx.globalAlpha = 0.85;
+  circle(MUTE.x, MUTE.y, MUTE.r); fillStroke('rgba(255,255,255,0.75)', 3);
+  emoji(musicOn ? 'ui_sound' : 'ui_mute', MUTE.x, MUTE.y, 30);
+  ctx.globalAlpha = 0.45; emoji('ui_gear', GEAR.x, GEAR.y, 26);
+  ctx.restore();
+  if (gearHold) {
+    const k = clamp((performance.now() - gearHold) / 3000, 0, 1);
+    ctx.beginPath(); ctx.arc(GEAR.x, GEAR.y, 20, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.lineWidth = 5; ctx.strokeStyle = PAL.purple; ctx.stroke();
+  }
+}
+function drawStarsRow() {
+  const n = totalStars(), sp = Math.min(46, 600 / n), x0 = W / 2 - (n - 1) * sp / 2;
+  for (let i = 0; i < n; i++) {
+    const s = game.stars[i];
+    const r = s ? 19 : 15;
+    starPath(x0 + i * sp, 38, r, r * 0.48); fillStroke(s === 'gold' ? '#ffd23f' : s === 'silver' ? '#b9c9dc' : 'rgba(59,31,74,0.18)', s ? 3 : 2, s ? OUTLINE : 'rgba(59,31,74,0.45)');
+    if (s) { starPath(x0 + i * sp - 4, 34, 5, 2.4); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill(); }
+  }
+}
+function starSlot(i) { const n = totalStars(), sp = Math.min(46, 600 / n); return { x: W / 2 - (n - 1) * sp / 2 + i * sp, y: 38 }; }
+let flyStars = [];
+function drawFlyStars(dt) {
+  flyStars = flyStars.filter(f => {
+    f.t += dt / 0.8; const k = easeInOut(clamp(f.t, 0, 1)), to = starSlot(f.slot);
+    const x = lerp(f.x, to.x, k), y = lerp(f.y, to.y, k) - Math.sin(k * Math.PI) * 120;
+    starPath(x, y, 26 - k * 9, (26 - k * 9) * 0.47); fillStroke(f.kind === 'gold' ? '#ffd23f' : '#d9e2ec', 3);
+    if (f.t >= 1) { game.stars[f.slot] = f.kind; sfx.sparkle(); return false; }
+    return true;
+  });
+}
+// Duháčik v rohu počas levelov
+const mascot = { pose: 'idle', until: 0 };
+function mascotReact(pose, sec = 1.6) { mascot.pose = pose; mascot.until = T + sec; }
+function drawMascot(x = 62, y = 596, s = 0.45) {
+  if (T > mascot.until) mascot.pose = 'idle';
+  drawUnicorn(x, y, s, { pose: mascot.pose });
+}
+function subtitleBar() {
+  if (!subtitle) return;
+  const show = subtitle.missing || DEBUG;
+  if (!show) return;
+  ctx.save();
+  ctx.font = 'bold 18px "Trebuchet MS", Verdana, sans-serif';
+  const label = (DEBUG && subtitle.missing ? `chýba nahrávka ${subtitle.id}: ` : '') + subtitle.text;
+  const w = Math.min(W - 40, ctx.measureText(label).width + 30);
+  rrect(W / 2 - w / 2, H - 46, w, 34, 12); ctx.fillStyle = DEBUG && subtitle.missing ? 'rgba(180,20,40,0.85)' : 'rgba(59,31,74,0.72)'; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let s = label; while (ctx.measureText(s).width > w - 24 && s.length > 4) s = s.slice(0, -2);
+  ctx.fillText(s === label ? s : s + '…', W / 2, H - 29);
+  ctx.restore();
+}
+
+// ---------------- boot: načítanie (slniečko sa postupne rozsvieti) ----------------
+S.boot = {
+  enter() { initAudio(); loadImages(); loadVoices(); this.minT = 0.6; },
+  progress() { const tot = imgsTotal + voicesTotal; return tot ? (imgsDone + voicesDone) / tot : 1; },
+  update() { if (stT > this.minT && this.progress() >= 1) go(params.has('screen') ? params.get('screen') : 'start'); if (stT > 20) go('start'); },
+  draw() { sceneRainbow(); drawSun(W / 2, 270, 90, this.progress()); txt('Zorkina ranná hra', W / 2, 450, 54, '#fff'); },
+};
+
+// ---------------- start: ťuk na slniečko ----------------
+S.start = {
+  enter() {},
+  draw() {
+    sceneRainbow();
+    const p = 1 + 0.06 * Math.sin(T * 2.2);
+    drawSun(W / 2, 260, 95 * p, 1);
+    txt('Zorkina ranná hra', W / 2, 445, 58, '#fff');
+    // prst, ktorý ťuká na slniečko
+    const k = (T % 1.4) / 1.4, press = k > 0.5 && k < 0.65;
+    ctx.save(); ctx.translate(W / 2 + 120, 360 - (press ? 0 : 14 * Math.sin(k * Math.PI))); ctx.rotate(-0.5);
+    ctx.font = '64px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('👆', 0, 0);
+    ctx.restore();
+    if (press) { ctx.save(); ctx.globalAlpha = 0.6; circle(W / 2 + 92, 318, 24 + (k - 0.5) * 120); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); }
+  },
+  onTap() { startGame(); },
+  targets() { return [{ x: W / 2, y: 260 }]; },
+};
+function startGame() {
+  unlockAudio(); goFullscreen(); requestWakeLock();
+  musicStart();
+  if (dayRec().done && store.settings.oncePerDay && !params.has('fresh')) { go('locked'); return; }
+  if (resumable()) {
+    const p = store.progress;
+    Object.assign(game, { running: true, levelIdx: p.levelIdx, qIdx: p.qIdx, stars: p.stars || [], elapsed: p.elapsed || 0, nos: p.nos || 0, mood: p.mood, correctCount: p.correctCount || 0 });
+    go('levelIntro', { resume: true });
+    return;
+  }
+  Object.assign(game, { running: true, elapsed: 0, levelIdx: 0, qIdx: 0, stars: [], nos: 0, mood: null, questions: {}, correctCount: 0, timeUp: false, warmupsUsed: [] });
+  go('intro');
+}
+
+// ---------------- intro: jednorožce na dúhe, ZORKA ----------------
+const INTRO_UNICORNS = [
+  { mane: ['#ff7eb6', '#ffb3d9', '#a66bff', '#ff7eb6', '#ffd23f', '#ffb3d9', '#a66bff'], off: 0 },
+  { mane: ['#3fd0c9', '#8fd3ff', '#4caf50', '#3fd0c9', '#a6f0e6', '#8fd3ff', '#4caf50'], off: 0.12 },
+  { mane: ['#ffd23f', '#ff9f1c', '#ff4d4d', '#ffd23f', '#ff9f1c', '#ff7eb6', '#ff4d4d'], off: 0.24 },
+];
+function drawRainbowRun(t, speed = 0.045, back = false) {
+  INTRO_UNICORNS.forEach((u, i) => {
+    let k = ((t * speed + u.off) % 1.25) - 0.1;
+    if (back) k = Math.min(0.32 + i * 0.18, t * 0.12 + i * 0.05 - 0.15);
+    const a = Math.PI + k * Math.PI, R = 520 - 3 * 26;
+    const x = W / 2 + Math.cos(a) * R, y = 640 + Math.sin(a) * R;
+    if (k > -0.1 && k < 1.1) {
+      if (fx() < 0.3) parts.push({ t: 's', x: x - 50, y: y - 40, vx: -30, vy: 10, life: 0.8, c: pick2(['#fff', '#ffd23f', '#ff7eb6']), s: 5 });
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); drawUnicorn(0, 0, 0.5, { pose: 'run', mane: u.mane, t: t + i }); ctx.restore();
+    }
+  });
+}
+function drawZorka(y = 250, size = 120) {
+  const L = 'ZORKA';
+  ctx.font = `bold ${size}px "Trebuchet MS", Verdana, sans-serif`;
+  const w = ctx.measureText(L).width, x0 = W / 2 - w / 2;
+  let x = x0;
+  [...L].forEach((ch, i) => {
+    const cw = ctx.measureText(ch).width;
+    txt(ch, x + cw / 2, y + Math.sin(T * 3 + i * 0.9) * 12, size, [PAL.pink, PAL.purple, PAL.teal, PAL.yellow, '#ff9f1c'][i], 'center');
+    x += cw;
+  });
+}
+S.intro = {
+  enter() {
+    const tok = stTok;
+    say('INTRO_01').then(ok => { if (ok && alive(tok)) go('mood'); });
+  },
+  draw() { sceneRainbow(); drawRainbowRun(stT); drawZorka(); },
+  targets() { return []; },
+};
+
+// ---------------- mood: Ako sa máš? ----------------
+S.mood = {
+  enter() {
+    this.sel = null; this.k = 0; this.lastAct = 0; this.spin = 0;
+    btn('good', 320, 430, 105); btn('meh', 640, 430, 105);
+  },
+  update(dt) {
+    if (!this.sel && stT - this.lastAct > 15) { this.lastAct = stT; say('REMIND_MOOD'); }
+    if (this.sel === 'meh') this.k = clamp(this.k + dt * 0.35, 0, 1);
+    if (this.sel === 'good') this.spin += dt * 9;
+  },
+  draw() {
+    sceneRainbow(); drawZorka(150, 90);
+    const slide = easeOutBack(clamp(stT / 0.7, 0, 1)), oy = (1 - slide) * 400;
+    ctx.save(); ctx.translate(320, 430 + oy); ctx.rotate(this.sel === 'good' ? this.spin : Math.sin(T * 2) * 0.05);
+    drawSmiley(0, 0, 95, 'good'); ctx.restore();
+    if (this.sel === 'meh') {
+      const k = this.k; // z mračna vyjde slnko
+      drawSun(640, 300 - k * 60, 40 + k * 20, k);
+      ctx.fillStyle = '#e3ecf7'; ctx.globalAlpha = 1 - k * 0.8;
+      ctx.beginPath(); ctx.arc(600 - k * 80, 290, 40, 0, 7); ctx.arc(650 - k * 80, 270, 50, 0, 7); ctx.arc(700 - k * 80, 290, 40, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    drawSmiley(640, 430 + oy * 1.1, 95, 'meh', this.k);
+  },
+  async onTap(x, y, b) {
+    if (!b || this.sel) return;
+    this.sel = b.id; game.mood = b.id; dayRec().mood = b.id; save();
+    const tok = stTok;
+    if (b.id === 'good') { confetti(120); sfx.tada(); await say('MOOD_GOOD'); }
+    else { sfx.pop(); await say(['MOOD_MEH', pickPhrase(G.PHRASES.FUNNY_WAKE)]); }
+    if (alive(tok)) go('ready');
+  },
+  targets() { return this.sel ? [] : buttons; },
+};
+
+// ---------------- ready: Si pripravená? ----------------
+S.ready = {
+  enter(again) {
+    this.open = false; this.lastAct = 0; this.choice = null;
+    btn('yes', 330, 400, 95); btn('no', 630, 400, 95);
+    const tok = stTok;
+    say(again ? 'READY_AGAIN' : 'READY_Q').then(() => { if (alive(tok)) { this.open = true; this.lastAct = stT; } });
+  },
+  update() { if (this.open && !this.choice && stT - this.lastAct > 15) { this.lastAct = stT; say('READY_AGAIN'); } },
+  draw() {
+    sceneRainbow();
+    txt('Si pripravená?', W / 2, 190, 76, '#fff');
+    const p = s => 1 + (this.open ? 0.05 * Math.sin(T * 4 + s) : 0);
+    ctx.save(); ctx.translate(330, 400); ctx.scale(p(0), p(0)); drawYes(0, 0, 88); ctx.restore();
+    ctx.save(); ctx.translate(630, 400); ctx.scale(p(2), p(2)); drawNo(0, 0, 88); ctx.restore();
+    drawUnicorn(120, 590, 0.6, { pose: this.choice === 'yes' ? 'jump' : 'idle' });
+  },
+  async onTap(x, y, b) {
+    if (!b || !this.open || this.choice) return;
+    this.choice = b.id; const tok = stTok;
+    if (b.id === 'yes') { sfx.fanfare(); confetti(60); await say('READY_YES'); if (alive(tok)) goWipe('levelIntro'); return; }
+    game.nos++; dayRec().nos = game.nos; save();
+    if (game.nos >= 3) { sfx.boing(); await say('READY_FORCE'); if (alive(tok)) goWipe('levelIntro'); return; }
+    sfx.boing(); go('warmup');
+  },
+  targets() { return this.open && !this.choice ? buttons : []; },
+};
+
+// ---------------- warmup: vtipná rozcvička (nikdy tá istá, strop 10 s) ----------------
+S.warmup = {
+  enter() {
+    const pool = G.WARMUPS.filter(w => !game.warmupsUsed.includes(w.id));
+    this.w = pick2(pool.length ? pool : G.WARMUPS); game.warmupsUsed.push(this.w.id);
+    this.num = null; const tok = stTok, w = this.w;
+    const cap = wait((w.seconds || 10) * 1000);
+    const run = (async () => {
+      await say(w.id);
+      if (!alive(tok)) return;
+      if (w.countdown) {
+        for (let i = 0; i < 3; i++) { if (!alive(tok)) return; this.num = 3 - i; sfx.drum(); await Promise.all([say(G.PHRASES.COUNTDOWN[i]), wait(900)]); }
+        if (!alive(tok)) return; this.num = 0; sfx.fanfare(); await say('CD_GO');
+      } else await wait(1e9);
+    })();
+    Promise.race([run, cap]).then(() => { if (alive(tok)) go('ready', true); });
+  },
+  draw() {
+    sceneRainbow();
+    drawUnicorn(W / 2 - 40, 520, 1.25, { pose: this.w.anim, t: stT });
+    if (this.w.anim === 'tickle' || this.w.anim === 'clap') emoji('ui_hand', W / 2 + 150, 280 + Math.sin(T * 10) * 20, 80, Math.sin(T * 8) * 0.3);
+    if (this.num != null) {
+      const k = (stT * 1.1) % 1;
+      txt(this.num === 0 ? 'TERAZ!' : String(this.num), W / 2 + 280, 220, this.num === 0 ? 70 : 130 + 20 * (1 - k), PAL.yellow);
+    }
+  },
+  targets() { return []; },
+};
+
+// ---------------- levelIntro ----------------
+S.levelIntro = {
+  enter(arg = {}) {
+    const lvl = LEVELS[game.levelIdx]; this.lvl = lvl;
+    buildQuestions(game.levelIdx);
+    if (!arg.resume) game.qIdx = 0;
+    saveProgress('level');
+    const tok = stTok;
+    const ids = arg.resume ? [pickPhrase(G.PHRASES.TRANS)] : [game.levelIdx > 0 ? pickPhrase(G.PHRASES.TRANS) : null, lvl.intro];
+    say(ids).then(() => { if (alive(tok)) go('question'); });
+  },
+  draw() {
+    SCENES[this.lvl.scene](); drawStarsRow();
+    const k = easeOutBack(clamp(stT / 0.8, 0, 1));
+    ctx.save(); ctx.translate(W / 2, 250); ctx.scale(k, k);
+    rrect(-200, -70, 400, 140, 30); fillStroke(PAL.purple, 5);
+    txt(`Level ${game.levelIdx + 1}`, 0, 0, 72, '#fff');
+    ctx.restore();
+    drawUnicorn(W / 2 - 30, 560, 0.9, { pose: 'happy' });
+  },
+  targets() { return []; },
+};
+
+// ---------------- question: spoločný engine otázok ----------------
+const CARD = { w: 230, h: 250, y: 360, xs: [190, 480, 770] };
+const RENDER = {
+  emoji(card, x, y) { emoji(card.item.id, x, y, 160, card.state === 'right' ? Math.sin(T * 12) * 0.15 : 0); },
+};
+S.question = {
+  enter() {
+    const lvl = LEVELS[game.levelIdx], qs = buildQuestions(game.levelIdx);
+    if (game.qIdx >= qs.length) { go('levelDone'); return; }
+    this.lvl = lvl; this.q = qs[game.qIdx]; this.render = RENDER[lvl.render]; this.voice = VOICE[lvl.render];
+    this.wrong = 0; this.locked = true; this.done = false; this.hint = false; this.idle = 0; this.idleStep = 0; this.lastTap = -1;
+    this.cards = this.q.options.map((item, i) => ({ item, i, x: CARD.xs[i], state: 'idle', shake: 0, bg: PASTEL[(game.qIdx + i * 2) % PASTEL.length], pressed: 0 }));
+    this.cards.forEach((c, i) => { btn('card' + i, c.x, CARD.y, 0, { w: CARD.w, h: CARD.h, card: c }); sfx.pop(0.15 + i * 0.12); });
+    saveProgress('level');
+    const tok = stTok;
+    wait(550).then(() => alive(tok) && this.ask(tok));
+  },
+  async ask(tok) {
+    this.locked = true;
+    await say(this.voice.ask(this.q, game.qIdx));
+    if (!alive(tok) || this.done) return;
+    this.locked = false; this.idle = 0;
+  },
+  update(dt) {
+    for (const c of this.cards) { c.shake = Math.max(0, c.shake - dt); c.pressed = Math.max(0, c.pressed - dt); }
+    if (this.locked || this.done || speaking) return;
+    this.idle += dt;
+    if (this.idle > 12) { // bez reakcie 12 s: zopakuj otázku, po ďalších 12 s rozsvieť správnu kartu
+      this.idle = 0; this.idleStep++;
+      const tok = stTok;
+      if (this.idleStep === 1) this.ask(tok);
+      else { this.hint = true; say(pickPhrase(G.PHRASES.HINT, [], 'HINT_01')); }
+    }
+  },
+  draw() {
+    SCENES[this.lvl.scene](); drawStarsRow();
+    txt(this.voice.label(this.q, game.qIdx), W / 2, 100, 34, '#fff');
+    this.cards.forEach((c, i) => {
+      const enter = easeOutBack(clamp((stT - i * 0.12) / 0.55, 0, 1));
+      let x = c.x, y = CARD.y + (1 - enter) * 420 + Math.sin(T * 1.6 + i * 1.7) * 4, s = 1, rot = Math.sin(T * 1.2 + i) * 0.015;
+      if (c.shake > 0) x += Math.sin(c.shake * 60) * 14 * (c.shake / 0.3);
+      if (c.pressed > 0) s *= 0.94;
+      const isHint = this.hint && c.item === this.q.item && c.state !== 'right';
+      if (isHint) { y -= Math.abs(Math.sin(T * 6)) * 26; rot = Math.sin(T * 9) * 0.12; }
+      if (c.state === 'right') { s = lerp(1, 1.2, clamp((T - c.rightAt) / 0.25, 0, 1)); y -= 10; }
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+      if (isHint) { ctx.save(); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(T * 6); rrect(-CARD.w / 2 - 16, -CARD.h / 2 - 16, CARD.w + 32, CARD.h + 32, 36); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.restore(); }
+      rrect(-CARD.w / 2, -CARD.h / 2, CARD.w, CARD.h, 28);
+      fillStroke(c.state === 'grey' ? '#d9d4de' : c.bg, c.state === 'right' ? 9 : 4, c.state === 'right' ? PAL.green : OUTLINE);
+      ctx.globalAlpha = c.state === 'grey' ? 0.35 : 1;
+      this.render(c, 0, 0);
+      ctx.globalAlpha = 1;
+      if (DEBUG && c.item === this.q.item) { circle(CARD.w / 2 - 18, -CARD.h / 2 + 18, 8); ctx.fillStyle = PAL.green; ctx.fill(); }
+      if (!TOUCH) txt(String(i + 1), -CARD.w / 2 + 22, CARD.h / 2 - 22, 22, 'rgba(255,255,255,0.9)');
+      ctx.restore();
+    });
+    drawMascot();
+    if (this.highfive) { emoji('ui_hand', W - 110, 470, 120, Math.sin(T * 6) * 0.2); }
+  },
+  async onTap(x, y, b) {
+    if (this.highfive && Math.hypot(x - (W - 110), y - 470) < 80) { this.highfive = false; sfx.clap(); sparks(W - 110, 470, 24); return; }
+    if (!b || !b.card || this.done) return;
+    const c = b.card; c.pressed = 0.12;
+    if (this.locked || c.state === 'grey') return;
+    if (stT - this.lastTap < 0.4) return; // debounce 400 ms
+    this.lastTap = stT; this.idle = 0;
+    const tok = stTok;
+    if (c.item === this.q.item) {
+      this.done = true; this.locked = true; c.state = 'right'; c.rightAt = T;
+      sfx.tada(); sparks(c.x, CARD.y, 20); mascotReact('jump', 2);
+      const kind = this.wrong === 0 && !this.hint ? 'gold' : 'silver';
+      const slot = LEVELS.slice(0, game.levelIdx).reduce((s, l) => s + l.count, 0) + game.qIdx;
+      flyStars.push({ x: c.x, y: CARD.y, t: 0, slot, kind });
+      game.correctCount++;
+      const ok = pickPhrase(G.PHRASES.OK, G.PHRASES.OK_FUNNY, 'OK_01');
+      const fxName = G.PHRASE_FX[ok];
+      if (fxName === 'highfive') this.highfive = true;
+      if (fxName === 'applause') sfx.clap();
+      const fact = this.voice.fact(this.q);
+      const withFact = fact && (game.correctCount % 2 === 0 || this.q.item.group === 'rozprávka');
+      await say([ok, ...this.voice.name(this.q, game.qIdx), ...(withFact ? ['FACT_PREFIX', fact] : [])]);
+      if (!alive(tok)) return;
+      await wait(1500);
+      this.highfive = false;
+      if (!alive(tok)) return;
+      game.qIdx++;
+      saveProgress('level');
+      if (game.elapsed >= 540) { go('outro'); return; } // 9:00 – level sa dokončí iba aktuálnou otázkou
+      if (game.qIdx >= this.lvl.count) go('levelDone'); else go('question');
+    } else {
+      this.wrong++; c.state = 'grey'; c.shake = 0.3; sfx.boing(); mascotReact('scratch', 1.8);
+      if (this.wrong >= 2 || this.cards.filter(k => k.state !== 'grey').length === 1) {
+        this.hint = true; this.locked = true;
+        await say(pickPhrase(G.PHRASES.HINT, [], 'HINT_01'));
+        if (alive(tok) && !this.done) this.locked = false;
+      } else {
+        this.locked = true;
+        await say([pickPhrase(G.PHRASES.WRONG, G.PHRASES.WRONG_FUNNY, 'WRONG_01'), ...this.voice.ask(this.q, game.qIdx)]);
+        if (alive(tok) && !this.done) this.locked = false;
+      }
+    }
+  },
+  targets() { return this.locked || this.done ? [] : buttons.filter(b => b.card && b.card.state !== 'grey'); },
+};
+
+// ---------------- levelDone ----------------
+S.levelDone = {
+  enter() {
+    const lvl = LEVELS[game.levelIdx]; this.lvl = lvl;
+    confetti(160); sfx.fanfare(); this.dance = false;
+    const tok = stTok;
+    const extra = pickPhrase(G.PHRASES.LEVEL_DONE, G.PHRASES.LEVEL_DONE_FUNNY);
+    (async () => {
+      await say([lvl.done, extra]);
+      if (!alive(tok)) return;
+      if (G.PHRASE_FX[extra] === 'dance') { this.dance = true; danceUntil = performance.now() + 8000 / SPEED; await wait(8000); }
+      if (!alive(tok)) return;
+      game.levelIdx++; game.qIdx = 0;
+      saveProgress('level');
+      if (game.levelIdx < LEVELS.length && game.elapsed < 540) goWipe('levelIntro'); else go('outro');
+    })();
+  },
+  draw() {
+    SCENES[this.lvl.scene]();
+    drawStarsRow();
+    drawUnicorn(W / 2 - 30, 540, 1.1, { pose: 'dance' });
+    txt('Hurá!', W / 2, 170, 90, PAL.yellow);
+  },
+  targets() { return []; },
+};
+
+// ---------------- outro: nálepka, ohňostroj, rozlúčka ----------------
+function chooseSticker() {
+  const ids = Object.values(game.questions).flat().map(q => q.item.id);
+  return ids.length ? ids[Math.floor(Math.random() * ids.length)] : 'unicorn';
+}
+S.outro = {
+  enter(arg = {}) {
+    const rec = dayRec();
+    if (!rec.sticker) rec.sticker = chooseSticker();
+    this.sticker = rec.sticker; this.showBtns = false; this.fw = 0;
+    Object.assign(rec, { done: true, mood: game.mood, nos: game.nos, dur: Math.round(game.elapsed), gold: game.stars.filter(s => s === 'gold').length });
+    store.progress = null; save();
+    game.running = false;
+    const tok = stTok;
+    const allGold = game.stars.length >= totalStars() && game.stars.every(s => s === 'gold');
+    const extra = allGold ? 'OUTRO_02' : pick2(['OUTRO_03', 'OUTRO_04']);
+    (async () => {
+      await say([arg.timeUp ? 'TIME_UP' : null, extra, 'OUTRO_01']);
+      if (!alive(tok)) return;
+      this.showBtns = true;
+      btn('home', 380, 500, 62); btn('album', 580, 500, 62);
+      window.__reachedOutro = true;
+    })();
+    sfx.fanfare();
+  },
+  update(dt) { this.fw -= dt; if (this.fw <= 0) { this.fw = 0.7 + fx() * 0.6; firework(120 + fx() * 720, 90 + fx() * 200); } },
+  draw() {
+    sceneRainbow();
+    drawRainbowRun(stT, 0, true);
+    const k = easeOutBack(clamp(stT / 1.2, 0, 1)), sy = lerp(-200, 260, k);
+    ctx.save(); ctx.translate(W / 2, sy); ctx.rotate((1 - k) * 2);
+    circle(0, 0, 105); fillStroke('#ffd23f', 6); circle(0, 0, 88); fillStroke('#fffaf0', 4);
+    emoji(this.sticker, 0, 0, 130);
+    ctx.restore();
+    if (this.showBtns) {
+      for (const [id, x] of [['ui_home', 380], ['ui_book', 580]]) { circle(x, 500, 58); fillStroke('#fffaf0', 5); emoji(id, x, 500, 70); }
+    }
+  },
+  onTap(x, y, b) { if (!b) return; if (b.id === 'home') go('locked'); else go('album', 'outro'); },
+  targets() { return this.showBtns ? buttons : []; },
+};
+
+// ---------------- album nálepiek (jednoduchá verzia, plná vo Fáze 4) ----------------
+S.album = {
+  enter(from) { this.from = from; btn('back', W - 80, H - 60, 44); },
+  draw() {
+    sky('#ffe0ef', '#e9dcff');
+    txt('Album', W / 2, 52, 50, PAL.purple, 'center', '#fff');
+    const days = Object.keys(store.days).filter(k => store.days[k].sticker).sort().slice(-30);
+    for (let i = 0; i < 30; i++) {
+      const c = i % 6, r = Math.floor(i / 6), x = 145 + c * 125, y = 135 + r * 92;
+      rrect(x - 52, y - 40, 104, 82, 16); fillStroke(i < days.length ? '#fffaf0' : 'rgba(255,255,255,0.45)', 3);
+      if (i < days.length) {
+        const d = store.days[days[i]];
+        circle(x, y - 6, 28); fillStroke('#ffd23f', 3);
+        emoji(d.sticker, x, y - 6, 44);
+        const [, m, dd] = days[i].split('-');
+        txt(`${+dd}.${+m}.`, x, y + 30, 15, OUTLINE, 'center', null);
+      }
+    }
+    circle(W - 80, H - 60, 40); fillStroke('#fffaf0', 4); emoji('ui_home', W - 80, H - 60, 50);
+  },
+  onTap(x, y, b) { if (b) go(dayRec().done && store.settings.oncePerDay ? 'locked' : 'start'); },
+  targets() { return buttons; },
+};
+
+// ---------------- locked: Dovidenia zajtra ----------------
+S.locked = {
+  enter() { btn('album', W / 2, 470, 55); },
+  draw() {
+    sceneNight();
+    txt('Dovidenia zajtra', W / 2, 300, 62, '#fff6c0', 'center', '#25154d');
+    drawUnicorn(170, 560, 0.55, { pose: 'yawn' });
+    circle(W / 2, 470, 52); fillStroke('#fffaf0', 4); emoji('ui_book', W / 2, 470, 64);
+  },
+  onTap(x, y, b) { if (b) go('album', 'locked'); },
+  targets() { return []; },
+};
+
+// ---------------- parent: rodičovské menu (vstup: podržať koliesko 3 s + príklad) ----------------
+S.parent = {
+  enter(from) {
+    this.from = from || 'start'; this.unlocked = false;
+    this.a = 6 + Math.floor(Math.random() * 4); this.b = 5 + Math.floor(Math.random() * 4);
+    const right = this.a + this.b;
+    this.opts = shuffle2([right, right + 1, right - 2]);
+    this.opts.forEach((v, i) => btn('ans' + i, 330 + i * 150, 330, 0, { w: 120, h: 90, val: v }));
+    btn('close', W - 60, 60, 34);
+  },
+  menu() {
+    buttons = [];
+    const s = store.settings;
+    this.items = [
+      ['Jazyk zvierat: ' + { en: 'anglicky', sk: 'slovensky', mix: 'striedavo' }[s.animalLang], () => { s.animalLang = { en: 'sk', sk: 'mix', mix: 'en' }[s.animalLang]; }],
+      ['Hudba: ' + (s.music ? 'zapnutá' : 'vypnutá'), () => setMusic(!s.music)],
+      ['Hra raz za deň: ' + (s.oncePerDay ? 'áno' : 'nie'), () => { s.oncePerDay = !s.oncePerDay; }],
+      ['Ťažkosť: ' + { easy: 'ľahká', normal: 'bežná', hard: 'ťažšia' }[s.difficulty], () => { s.difficulty = { easy: 'normal', normal: 'hard', hard: 'easy' }[s.difficulty]; game.questions = {}; }],
+      ['Iné otázky dnes', () => { store.seedShift[today()] = (store.seedShift[today()] || 0) + 1; game.questions = {}; this.flash = 'Otázky sa zmenili.'; }],
+      ['Reštart dnešnej hry', () => { const r = dayRec(); delete r.done; store.progress = null; game.questions = {}; this.flash = 'Dnešná hra sa môže začať znova.'; }],
+      ['Debug: ' + (s.debug ? 'zapnutý' : 'vypnutý'), () => { s.debug = !s.debug; DEBUG = s.debug; }],
+    ];
+    this.items.forEach((it, i) => btn('m' + i, i < 4 ? 260 : 700, 150 + (i % 4) * 92, 0, { w: 400, h: 72, act: it[1] }));
+    btn('m7', 700, 150 + 3 * 92, 0, { w: 400, h: 72, act: () => { this.done = true; } });
+    btn('close', W - 60, 60, 34);
+  },
+  draw() {
+    sky('#f3ecff', '#ffffff');
+    if (!this.unlocked) {
+      txt('Pre rodičov', W / 2, 120, 44, PAL.purple, 'center', '#fff');
+      txt(`${this.a} + ${this.b} = ?`, W / 2, 220, 64, OUTLINE, 'center', '#fff');
+      this.opts.forEach((v, i) => { rrect(270 + i * 150, 285, 120, 90, 18); fillStroke('#fffaf0', 4); txt(String(v), 330 + i * 150, 330, 44, OUTLINE, 'center', null); });
+    } else {
+      txt('Nastavenia', W / 2, 60, 40, PAL.purple, 'center', '#fff');
+      this.items.forEach((it, i) => {
+        const x = i < 4 ? 260 : 700, y = 150 + (i % 4) * 92;
+        rrect(x - 200, y - 36, 400, 72, 18); fillStroke('#fffaf0', 3); txt(it[0], x, y, 24, OUTLINE, 'center', null);
+      });
+      rrect(500, 150 + 3 * 92 - 36, 400, 72, 18); fillStroke(PAL.green, 3); txt('Hotovo', 700, 150 + 3 * 92, 26, '#fff', 'center', null);
+      const days = Object.keys(store.days).sort().slice(-7);
+      txt('Nálada (7 dní): ' + (days.map(d => store.days[d].mood === 'good' ? '😀' : store.days[d].mood === 'meh' ? '😕' : '·').join(' ') || '–'), W / 2, 520, 20, OUTLINE, 'center', null);
+      if (this.flash) txt(this.flash, W / 2, 485, 20, PAL.green, 'center', null);
+      txt('Emoji: Twemoji, CC BY 4.0 (github.com/jdecked/twemoji)', W / 2, 575, 14, '#7a6a88', 'center', null);
+    }
+    circle(W - 60, 60, 30); fillStroke('#fffaf0', 3); txt('✕', W - 60, 61, 28, OUTLINE, 'center', null);
+  },
+  onTap(x, y, b) {
+    if (!b) return;
+    if (b.id === 'close') { this.leave(); return; }
+    if (!this.unlocked) { if (b.val === this.a + this.b) { this.unlocked = true; this.menu(); } else this.enter(this.from); return; }
+    if (b.act) { b.act(); save(); if (this.done) { this.leave(); return; } this.menu(); }
+  },
+  leave() { save(); go('start'); },
+  targets() { return []; },
+};
+function shuffle2(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// ================== VSTUP ==================
+function goFullscreen() {
+  if (!TOUCH || document.fullscreenElement) return;
+  try {
+    const p = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
+    p && p.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
+  } catch (e) {}
+}
+let wakeLock = null;
+async function requestWakeLock() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { if (game.running) requestWakeLock(); try { ac && ac.resume(); } catch (e) {} }
+  else if (game.running) saveProgress('level');
+});
+
+function toGame(e) {
+  const r = cv.getBoundingClientRect(), s = cv.clientWidth / W;
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  return { x: W / 2 + (portrait ? dy : dx) / s, y: H / 2 + (portrait ? -dx : dy) / s };
+}
+function tapAt(x, y) {
+  ripples.push({ x, y, t: 0 });
+  if (curName !== 'boot' && curName !== 'start' && curName !== 'parent' && Math.hypot(x - MUTE.x, y - MUTE.y) < MUTE.r + 8) { setMusic(!musicOn); return; }
+  if (wipe) return;
+  const b = hitButton(x, y);
+  if (cur && cur.onTap) cur.onTap(x, y, b);
+}
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  unlockAudio();
+  const { x, y } = toGame(e);
+  if (curName !== 'parent' && curName !== 'boot' && Math.hypot(x - GEAR.x, y - GEAR.y) < GEAR.r + 10) { gearHold = performance.now(); return; }
+  tapAt(x, y);
+});
+const endHold = () => { gearHold = null; };
+cv.addEventListener('pointerup', endHold); cv.addEventListener('pointercancel', endHold); cv.addEventListener('pointerleave', endHold);
+['touchstart', 'touchmove', 'gesturestart', 'dblclick', 'contextmenu'].forEach(ev => cv.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  unlockAudio();
+  if (e.code === 'KeyM') { setMusic(!musicOn); return; }
+  if (DEBUG && debugKey(e)) return;
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    if (curName === 'start') { tapAt(W / 2, 260); return; }
+    const t = cur.targets ? cur.targets() : [];
+    if (t.length === 1) tapAt(t[0].x, t[0].y);
+    return;
+  }
+  const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
+  if (n != null && buttons[n] && curName !== 'parent') tapAt(buttons[n].x, buttons[n].y);
+});
+function debugKey(e) {
+  if (e.code === 'KeyN' && curName === 'question') { const c = S.question.cards.find(c => c.item === S.question.q.item); S.question.locked = false; tapAt(c.x, CARD.y); return true; }
+  if (e.code === 'KeyO') { go('outro'); return true; }
+  if (e.code === 'KeyT') { game.elapsed += 60; return true; }
+  if (e.code === 'KeyR') { const r = dayRec(); delete r.done; store.progress = null; save(); location.reload(); return true; }
+  return false;
+}
+
+// prispôsobenie veľkosti obrazovke (vzor z Magury) + ostré kreslenie na Retina
+let portrait = false, pxScale = 1;
+function fit() {
+  const vw = innerWidth, vh = innerHeight;
+  portrait = TOUCH && vh > vw;
+  cv.classList.toggle('portrait', portrait);
+  let s;
+  if (portrait) {
+    s = Math.min(vh / W, vw / H);
+    const cw = Math.floor(W * s), ch = Math.floor(H * s);
+    cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+    cv.style.left = Math.round((vw - cw) / 2) + 'px'; cv.style.top = Math.round((vh - ch) / 2) + 'px';
+  } else {
+    const extra = TOUCH ? 0 : 40;
+    s = Math.min((vw - (TOUCH ? 0 : 8)) / W, (vh - extra) / H, TOUCH ? 10 : 1.4);
+    cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
+    cv.style.left = cv.style.top = '';
+  }
+  pxScale = clamp(s * (window.devicePixelRatio || 1), 1, 2);
+  cv.width = Math.round(W * pxScale); cv.height = Math.round(H * pxScale);
+}
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
+window.visualViewport?.addEventListener('resize', fit); fit();
+
+// ================== AUTOMATICKÝ TEST (?auto=1): ťuká náhodne, overí, že hra skončí v závere ==================
+if (AUTO) {
+  window.__errors = [];
+  addEventListener('error', e => window.__errors.push(String(e.message)));
+  setInterval(() => {
+    if (!cur || wipe) return;
+    const t = cur.targets ? cur.targets() : [];
+    if (t.length) { const p = t[Math.floor(Math.random() * t.length)]; tapAt(p.x, p.y); }
+  }, 120);
+}
+
+// ================== HLAVNÁ SLUČKA ==================
+let last = performance.now();
+function frame(now) {
+  let dt = Math.min(0.1, (now - last) / 1000) * SPEED; last = now;
+  T += dt; stT += dt;
+  if (game.running && !document.hidden && !['outro', 'album', 'locked', 'parent'].includes(curName)) game.elapsed += dt;
+  // 10:00 – záver začne vždy
+  if (game.running && game.elapsed >= 600 && !game.timeUp && ['mood', 'ready', 'warmup', 'levelIntro', 'question', 'levelDone'].includes(curName)) { game.timeUp = true; go('outro', { timeUp: true }); }
+  if (gearHold && performance.now() - gearHold > 3000) { gearHold = null; go('parent', curName); }
+  musicTick();
+  if (cur.update) cur.update(dt);
+  updateParts(dt);
+  ctx.setTransform(pxScale, 0, 0, pxScale, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  cur.draw();
+  drawParts();
+  drawFlyStars(dt);
+  drawWipe(dt);
+  drawCorner();
+  subtitleBar();
+  drawRipples(dt);
+  if (DEBUG) {
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(70, 4, 520, 22);
+    ctx.font = '13px monospace'; ctx.fillStyle = '#0f0'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${curName} L${game.levelIdx + 1} Q${game.qIdx + 1} ${Math.floor(game.elapsed / 60)}:${pad(Math.floor(game.elapsed % 60))} hlasy ${Object.keys(voices).length} chýba ${missingHeard.size} [N O T R]`, 76, 15);
+    ctx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+go('boot');
+requestAnimationFrame(frame);
+window.__game = { game, state: () => curName, store, missing: missingHeard };
+</script>
+</body>
+</html>

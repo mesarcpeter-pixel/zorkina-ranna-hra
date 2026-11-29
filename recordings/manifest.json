@@ -1,0 +1,3770 @@
+{
+ "INTRO_01": {
+  "dur": 13.2,
+  "file": "29.mp3",
+  "start": 1.64,
+  "heard": "Zorka, dobré ráno, tu je Tatinko. S maminkou sme pretiaľ vymysleli túto hru, aby sa ráno vstávalo s úsmevom a vždy sme sa ráno niečo nové naučili. Najprv mi povedz, ako sa máš?",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "REMIND_MOOD": {
+  "dur": 2.69,
+  "file": "29.mp3",
+  "start": 16.43,
+  "heard": "Ďukni na smailíka ako sa dneš máš.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "MOOD_GOOD": {
+  "dur": 7.4,
+  "file": "29.mp3",
+  "start": 21.62,
+  "heard": "Máš sa skvele, to je výborne. Určite budeš mať rovnako dobrý celý deň. Poďme sa spolu niečo naučiť.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "MOOD_MEH": {
+  "dur": 4.4,
+  "file": "29.mp3",
+  "start": 30.7,
+  "heard": "Nie máš sa úplne skvele. Takto poďme zmeniť malovou hrou.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "READY_Q": {
+  "dur": 1.11,
+  "file": "29.mp3",
+  "start": 37.66,
+  "heard": "Si pripravedl?",
+  "sim": 0.85,
+  "how": "text"
+ },
+ "READY_YES": {
+  "dur": 2.06,
+  "file": "29.mp3",
+  "start": 40.24,
+  "heard": "Super! I je sanáto!",
+  "sim": 0.86,
+  "how": "text"
+ },
+ "READY_AGAIN": {
+  "dur": 1.71,
+  "file": "29.mp3",
+  "start": 44.19,
+  "heard": "A teraz si už pripravedá.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "READY_FORCE": {
+  "dur": 4.6,
+  "file": "29.mp3",
+  "start": 47.73,
+  "heard": "Vidím, že si ešte ospala. Tak ťa zubudi prvá hádanka.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "L1_INTRO": {
+  "dur": 5.1,
+  "file": "29.mp3",
+  "start": 54.53,
+  "heard": "Prvý level bude najsprávne zvieratko. Začneme rostvičkou.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "L1_DONE": {
+  "dur": 5.3,
+  "file": "29.mp3",
+  "start": 61.46,
+  "heard": "Wow! Takto dobre to ešte nikto nikdy nezvládol.",
+  "sim": 0.88,
+  "how": "text"
+ },
+ "L2_INTRO": {
+  "dur": 7.7,
+  "file": "29.mp3",
+  "start": 68.14,
+  "heard": "Druhy level. Zvieratka sa tu v noci prechádzali a nechali z tobí v snehu. Uhádneš, kto tu bol?",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "L2_DONE": {
+  "dur": 5.2,
+  "file": "29.mp3",
+  "start": 77.41,
+  "heard": "Si skutočná lesná detektívka. Ani lesník by to nevedel lepšie.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "L3_INTRO": {
+  "dur": 6.0,
+  "file": "29.mp3",
+  "start": 84.11,
+  "heard": "3. Level. Otvárame veľkú rozprávkovú knihu. Nájdeš rozprávkové postavy?",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "L3_DONE": {
+  "dur": 4.4,
+  "file": "29.mp3",
+  "start": 92.61,
+  "heard": "Poznáš všetky rozprávky. Pečer si jedno z nich prečítame.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "B_INTRO_COUNT": {
+  "dur": 5.9,
+  "file": "29.mp3",
+  "start": 99.18,
+  "heard": "Bonusové kolo, dnes budeme počítať, ukáž aké má šikovné prstíky.",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "B_INTRO_SOUND": {
+  "dur": 5.9,
+  "file": "29.mp3",
+  "start": 105.73,
+  "heard": "Bonusové kolo, zvieratka sa schovali a ozvali sa, kto to tak robí.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "B_INTRO_COLOR": {
+  "dur": 5.1,
+  "file": "29.mp3",
+  "start": 113.96,
+  "heard": "Bonusové kolo, dnes je na oblohe plnofarebných palónikov.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "B_DONE": {
+  "dur": 3.7,
+  "file": "29.mp3",
+  "start": 120.76,
+  "heard": "Bonus hotový, si úplná jednotka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "TIME_UP": {
+  "dur": 4.1,
+  "file": "29.mp3",
+  "start": 126.32,
+  "heard": "Ty si ale už úplne prebudená, ideme na záver.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "STREAK_5": {
+  "dur": 4.6,
+  "file": "29.mp3",
+  "start": 132.07,
+  "heard": "Už peď rand za sebou, si ranná šampiónka.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "ALBUM_FULL": {
+  "dur": 7.0,
+  "file": "29.mp3",
+  "start": 138.22,
+  "heard": "Celá strana albumu je plná, tu je tvoja tajná nálepka, zlatý jednorožec.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OUTRO_01": {
+  "dur": 10.4,
+  "file": "29.mp3",
+  "start": 147.0,
+  "heard": "Zorka, ty si asi to najmudrejšie dieťa na svete. Dnes budeš mať úžasný deň a nezabudni. Zajta ráno sa vidíme opäť. Pekný deň.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_ANIMAL": {
+  "dur": 2.43,
+  "file": "29.mp3",
+  "start": 159.14,
+  "heard": "Ktoré zvieratko je?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_TRACK_WHO": {
+  "dur": 2.01,
+  "file": "29.mp3",
+  "start": 163.85,
+  "heard": "Kto nechal túto stopu?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_TRACK_WHICH": {
+  "dur": 2.06,
+  "file": "29.mp3",
+  "start": 167.42,
+  "heard": "Toto je...",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_TRACK_WHICH_2": {
+  "dur": 2.77,
+  "file": "29.mp3",
+  "start": 171.45,
+  "heard": "Ktorá stopa patrí tomuto zvieratku?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_TALE": {
+  "dur": 2.05,
+  "file": "29.mp3",
+  "start": 175.85,
+  "heard": "Kto je?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_COUNT": {
+  "dur": 1.95,
+  "file": "29.mp3",
+  "start": 179.52,
+  "heard": "Spocítaj, koľko ich tu je.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_NUMBER": {
+  "dur": 1.35,
+  "file": "29.mp3",
+  "start": 183.6,
+  "heard": "Ďukni na číslo.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "Q_MORE": {
+  "dur": 1.16,
+  "file": "29.mp3",
+  "start": 187.28,
+  "heard": "Je ich viac.",
+  "sim": 0.9,
+  "how": "text"
+ },
+ "Q_SOUND": {
+  "dur": 1.5,
+  "file": "29.mp3",
+  "start": 190.52,
+  "heard": "Kto robí takýto zvuk?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_COLOR": {
+  "dur": 2.28,
+  "file": "29.mp3",
+  "start": 194.18,
+  "heard": "Ktorý balónik je?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_SHAPE": {
+  "dur": 2.01,
+  "file": "29.mp3",
+  "start": 198.24,
+  "heard": "Ktorý tvary je?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "SAY_THATS": {
+  "dur": 1.49,
+  "file": "29.mp3",
+  "start": 202.82,
+  "heard": "To je...",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "SAY_YES": {
+  "dur": 1.16,
+  "file": "29.mp3",
+  "start": 205.83,
+  "heard": "Áno!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "SAY_IS": {
+  "dur": 1.44,
+  "file": "29.mp3",
+  "start": 208.33,
+  "heard": "Yeeeah?",
+  "sim": 0.33,
+  "how": "text"
+ },
+ "SAY_NUMBER": {
+  "dur": 2.5,
+  "file": "29.mp3",
+  "start": 211.75,
+  "heard": "Spravde. Číslo?",
+  "sim": 0.92,
+  "how": "text"
+ },
+ "FACT_PREFIX": {
+  "dur": 1.73,
+  "file": "29.mp3",
+  "start": 216.48,
+  "heard": "Vedel asi, že...",
+  "sim": 0.92,
+  "how": "text"
+ },
+ "Q_COMBO_1": {
+  "dur": 2.19,
+  "file": "29.mp3",
+  "start": 220.66,
+  "heard": "Ďúkní na červené srdiečko.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "Q_COMBO_2": {
+  "dur": 2.18,
+  "file": "29.mp3",
+  "start": 225.05,
+  "heard": "Ďukni na žoltú hviezdu.",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "Q_COMBO_3": {
+  "dur": 1.57,
+  "file": "29.mp3",
+  "start": 229.01,
+  "heard": "Tukni na modrý kruh.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_COMBO_4": {
+  "dur": 2.29,
+  "file": "29.mp3",
+  "start": 232.22,
+  "heard": "Ďukni na zelený trojuholník.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "Q_COMBO_5": {
+  "dur": 2.09,
+  "file": "29.mp3",
+  "start": 236.68,
+  "heard": "Tukni na fiálový štvorec.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "Q_COMBO_6": {
+  "dur": 2.32,
+  "file": "29.mp3",
+  "start": 240.56,
+  "heard": "Ďukni na oranžový ovál.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "Q_COMBO_7": {
+  "dur": 2.08,
+  "file": "29.mp3",
+  "start": 244.52,
+  "heard": "Ďukni na ružové srdiečko.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "Q_COMBO_8": {
+  "dur": 2.18,
+  "file": "29.mp3",
+  "start": 248.38,
+  "heard": "Ďukni na bielý pol mesiac.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "CD_3": {
+  "dur": 0.75,
+  "file": "29.mp3",
+  "start": 252.16,
+  "heard": "3",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "CD_2": {
+  "dur": 1.02,
+  "file": "29.mp3",
+  "start": 255.22,
+  "heard": "Dvá...",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "CD_1": {
+  "dur": 1.35,
+  "file": "29.mp3",
+  "start": 258.45,
+  "heard": "Jeden...",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "CD_GO": {
+  "dur": 0.83,
+  "file": "29.mp3",
+  "start": 262.09,
+  "heard": "teraz.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_01": {
+  "dur": 2.26,
+  "file": "29.mp3",
+  "start": 265.24,
+  "heard": "Si veľmi šikovná, Zorka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_02": {
+  "dur": 1.18,
+  "file": "29.mp3",
+  "start": 268.91,
+  "heard": "Výborne!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_03": {
+  "dur": 1.19,
+  "file": "29.mp3",
+  "start": 271.76,
+  "heard": "Presne tak.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_04": {
+  "dur": 1.29,
+  "file": "29.mp3",
+  "start": 275.31,
+  "heard": "Paráda Zorka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_05": {
+  "dur": 2.25,
+  "file": "29.mp3",
+  "start": 278.4,
+  "heard": "Búm, tarah vilá si to.",
+  "sim": 0.86,
+  "how": "text"
+ },
+ "OK_06": {
+  "dur": 2.51,
+  "file": "29.mp3",
+  "start": 282.21,
+  "heard": "Wow, to bolo rýchle.",
+  "sim": 0.89,
+  "how": "text"
+ },
+ "OK_07": {
+  "dur": 1.89,
+  "file": "29.mp3",
+  "start": 286.41,
+  "heard": "Ty si ale múdra hlavnka.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "OK_08": {
+  "dur": 2.47,
+  "file": "29.mp3",
+  "start": 289.81,
+  "heard": "Správne, daj si so mnou peť.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "OK_09": {
+  "dur": 2.66,
+  "file": "29.mp3",
+  "start": 293.56,
+  "heard": "Áno, áno, áno.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_10": {
+  "dur": 1.19,
+  "file": "29.mp3",
+  "start": 296.95,
+  "heard": "Bravo!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_11": {
+  "dur": 1.32,
+  "file": "29.mp3",
+  "start": 299.96,
+  "heard": "Si hviezda.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_12": {
+  "dur": 2.0,
+  "file": "29.mp3",
+  "start": 302.51,
+  "heard": "Hurá, máš to.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_13": {
+  "dur": 2.2,
+  "file": "29.mp3",
+  "start": 306.77,
+  "heard": "Tlieskám, tlieskám!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_14": {
+  "dur": 1.86,
+  "file": "29.mp3",
+  "start": 311.16,
+  "heard": "To je moja šikulka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_15": {
+  "dur": 2.42,
+  "file": "29.mp3",
+  "start": 314.35,
+  "heard": "Jeej, správda!",
+  "sim": 0.78,
+  "how": "text"
+ },
+ "OK_16": {
+  "dur": 1.5,
+  "file": "29.mp3",
+  "start": 318.55,
+  "heard": "Áko blesk!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_17": {
+  "dur": 1.45,
+  "file": "29.mp3",
+  "start": 321.75,
+  "heard": "Tyúk a hotovo!",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "OK_18": {
+  "dur": 1.8,
+  "file": "29.mp3",
+  "start": 325.96,
+  "heard": "si rýchlejšia ako zajko.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_19": {
+  "dur": 2.72,
+  "file": "29.mp3",
+  "start": 330.3,
+  "heard": "Tvoja hlavka dnes ide na plné obrádzky.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "OK_20": {
+  "dur": 2.12,
+  "file": "29.mp3",
+  "start": 334.71,
+  "heard": "Super, len tak ďalej.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_21": {
+  "dur": 2.45,
+  "file": "29.mp3",
+  "start": 338.82,
+  "heard": "Ani múdra sova by to nevedela lepšie.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_22": {
+  "dur": 3.5,
+  "file": "29.mp3",
+  "start": 343.31,
+  "heard": "Ja by som sa pritom zapotil, ale ty to dáš hneď.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "OK_23": {
+  "dur": 3.7,
+  "file": "29.mp3",
+  "start": 349.01,
+  "heard": "Toto by nevedel ani dinosaurus so zavretými očami.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_24": {
+  "dur": 3.7,
+  "file": "29.mp3",
+  "start": 354.49,
+  "heard": "Uhádla by si to, aj keby som to schoval pod perinku.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_25": {
+  "dur": 2.99,
+  "file": "29.mp3",
+  "start": 360.04,
+  "heard": "Zvieratka ti teraz potichu tleskajú lapkami.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "OK_26": {
+  "dur": 4.9,
+  "file": "29.mp3",
+  "start": 364.88,
+  "heard": "Tak toto musím povedať tatinkovi. Ach, veď to som ja.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_27": {
+  "dur": 3.8,
+  "file": "29.mp3",
+  "start": 371.2,
+  "heard": "Tvoj mozog je dnes rýchlejší ako raňajky na stole.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OK_28": {
+  "dur": 3.7,
+  "file": "29.mp3",
+  "start": 377.27,
+  "heard": "Až mi od radosti odletela čiapka.",
+  "sim": 0.9,
+  "how": "text"
+ },
+ "OK_29": {
+  "dur": 3.7,
+  "file": "29.mp3",
+  "start": 381.95,
+  "heard": "Wow! A jednorožec sa od úžasu zatočil.",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "OK_30": {
+  "dur": 6.1,
+  "file": "29.mp3",
+  "start": 388.07,
+  "heard": "Si šikovnejšia ako celá škôlka do kopy, ale to bude naše tajomstvo.",
+  "sim": 0.88,
+  "how": "text"
+ },
+ "WRONG_01": {
+  "dur": 2.77,
+  "file": "29.mp3",
+  "start": 396.32,
+  "heard": "Asi si len zle tukla. Skús to ešte raz.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "WRONG_02": {
+  "dur": 2.38,
+  "file": "29.mp3",
+  "start": 399.56,
+  "heard": "Skoro? Skús ešte raz.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "WRONG_03": {
+  "dur": 3.1,
+  "file": "29.mp3",
+  "start": 403.21,
+  "heard": "Ups, to bol iný kamarád. Skús znova.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "WRONG_04": {
+  "dur": 3.6,
+  "file": "29.mp3",
+  "start": 408.7,
+  "heard": "Ten prstík sa asi ešte nezobudil, ešte raz.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "WRONG_05": {
+  "dur": 2.8,
+  "file": "29.mp3",
+  "start": 413.24,
+  "heard": "Pozri sa poriadne, veď ty to vieš.",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "WRONG_06": {
+  "dur": 4.0,
+  "file": "29.mp3",
+  "start": 417.9,
+  "heard": "Ojoj, to nebol on, nevadí, skúsime ďalší.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "WRONG_07": {
+  "dur": 3.7,
+  "file": "29.mp3",
+  "start": 423.63,
+  "heard": "A ja sa ráno pomýlim, ešte jeden pokus.",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "WRONG_08": {
+  "dur": 3.3,
+  "file": "29.mp3",
+  "start": 428.57,
+  "heard": "Takmer, tvoja hlavnka už vie, ktorý to je.",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "WRONG_09": {
+  "dur": 6.0,
+  "file": "29.mp3",
+  "start": 432.84,
+  "heard": "Tento obrázok sa práve zasmial, lebo to nebol on.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "WRONG_10": {
+  "dur": 4.8,
+  "file": "29.mp3",
+  "start": 438.73,
+  "heard": "Zlé tlačidlo, ale máš ešte jedno, skúz ho.",
+  "sim": 0.92,
+  "how": "text"
+ },
+ "HINT_01": {
+  "dur": 2.39,
+  "file": "29.mp3",
+  "start": 444.24,
+  "heard": "Pozri, ktorý obrázok na teba máva.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "HINT_02": {
+  "dur": 3.1,
+  "file": "29.mp3",
+  "start": 448.2,
+  "heard": "Ten, ktorý poskakuje, ti chce niečo povedať.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "HINT_03": {
+  "dur": 3.6,
+  "file": "29.mp3",
+  "start": 452.69,
+  "heard": "Tsss, ja by som tukol na ten, čo sa trblietá.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "HINT_04": {
+  "dur": 4.5,
+  "file": "29.mp3",
+  "start": 458.14,
+  "heard": "Pomôžem ti, pozri sa na ten svietiaci.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "LEVEL_DONE_01": {
+  "dur": 3.6,
+  "file": "29.mp3",
+  "start": 462.26,
+  "heard": "Level hotový, si šampionka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "LEVEL_DONE_02": {
+  "dur": 2.61,
+  "file": "29.mp3",
+  "start": 466.59,
+  "heard": "Peť z piatich, to je rekord.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "LEVEL_DONE_03": {
+  "dur": 2.01,
+  "file": "29.mp3",
+  "start": 470.86,
+  "heard": "Získala si novú hviezdičku.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "LEVEL_DONE_04": {
+  "dur": 2.76,
+  "file": "29.mp3",
+  "start": 474.69,
+  "heard": "Už si v polovici cesty, len tak ďalej.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "LEVEL_DONE_05": {
+  "dur": 2.81,
+  "file": "29.mp3",
+  "start": 479.8,
+  "heard": "Ešte jeden level asi kráľovna urána.",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "LEVEL_DONE_06": {
+  "dur": 2.94,
+  "file": "29.mp3",
+  "start": 483.76,
+  "heard": "Si mudrá ako sola a rýchla ako zajko.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "LEVEL_DONE_07": {
+  "dur": 3.7,
+  "file": "29.mp3",
+  "start": 488.54,
+  "heard": "Ďalší level zdolaný, ide ti to ako po maslo.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "LEVEL_DONE_08": {
+  "dur": 2.71,
+  "file": "29.mp3",
+  "start": 493.7,
+  "heard": "Si úplne neporaziteľná.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "LEVEL_DONE_09": {
+  "dur": 2.79,
+  "file": "29.mp3",
+  "start": 496.84,
+  "heard": "Tak toto musím večer povedať maminke.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "LEVEL_DONE_10": {
+  "dur": 4.1,
+  "file": "29.mp3",
+  "start": 501.44,
+  "heard": "Toto si zasluži tanec víťastva, zatancuj si ho so mnou.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "LEVEL_DONE_11": {
+  "dur": 2.71,
+  "file": "29.mp3",
+  "start": 507.63,
+  "heard": "Zvieratka by ti zatléskali keby mali ruky.",
+  "sim": 0.99,
+  "how": "delené"
+ },
+ "LEVEL_DONE_12": {
+  "dur": 5.3,
+  "file": "29.mp3",
+  "start": 510.78,
+  "heard": "Tvoja hlavka je dnes taká múdra, že je treba kráľovskú korunku.",
+  "sim": 0.99,
+  "how": "delené"
+ },
+ "LEVEL_DONE_13": {
+  "dur": 6.4,
+  "file": "29.mp3",
+  "start": 517.86,
+  "heard": "Zákon škôlky, kto vie toto, môže si dať dnes veľkú pusu od maminky.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "LEVEL_DONE_14": {
+  "dur": 5.0,
+  "file": "29.mp3",
+  "start": 526.01,
+  "heard": "Váh, takto rýchlo to nezvládol ani dráčik so siedmými hlavami.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "LEVEL_DONE_15": {
+  "dur": 3.9,
+  "file": "29.mp3",
+  "start": 532.32,
+  "heard": "Hotovo, teraz si zasnúžiš veľký úsmev do zrkadla.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "WARMUP_01": {
+  "dur": 4.0,
+  "file": "29.mp3",
+  "start": 537.18,
+  "heard": "Vyskoč trikrát ako zajko. Hop, hop, hop.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "WARMUP_02": {
+  "dur": 2.39,
+  "file": "29.mp3",
+  "start": 543.34,
+  "heard": "Zatra sa ako mokrý psík.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "WARMUP_03": {
+  "dur": 4.5,
+  "file": "29.mp3",
+  "start": 547.5,
+  "heard": "Zareho ako lehu, čo najhlasnejšie.",
+  "sim": 0.9,
+  "how": "text"
+ },
+ "WARMUP_04": {
+  "dur": 3.6,
+  "file": "29.mp3",
+  "start": 551.9,
+  "heard": "Náťani sa vysoko ako žirafa.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "WARMUP_05": {
+  "dur": 2.88,
+  "file": "29.mp3",
+  "start": 556.65,
+  "heard": "Zamávaj rukami ako vtáči krídlami.",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "WARMUP_06": {
+  "dur": 3.5,
+  "file": "29.mp3",
+  "start": 560.85,
+  "heard": "Za mňaukaj, ako ospala mačička.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "WARMUP_07": {
+  "dur": 4.7,
+  "file": "29.mp3",
+  "start": 567.04,
+  "heard": "Zahraj sa na sochu, nehyb sa, kým napočítam do troch.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "WARMUP_08": {
+  "dur": 2.47,
+  "file": "29.mp3",
+  "start": 573.7,
+  "heard": "Pokruž hlavou, nakusova!",
+  "sim": 0.91,
+  "how": "text"
+ },
+ "WARMUP_09": {
+  "dur": 2.81,
+  "file": "29.mp3",
+  "start": 578.06,
+  "heard": "Zatnyskaj 5x a dúpni nohou.",
+  "sim": 0.76,
+  "how": "text"
+ },
+ "WARMUP_10": {
+  "dur": 2.68,
+  "file": "29.mp3",
+  "start": 582.42,
+  "heard": "Urob žápku a raz poriadne vyskoť.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "WARMUP_11": {
+  "dur": 3.6,
+  "file": "29.mp3",
+  "start": 586.51,
+  "heard": "Zivni poriadne ako hroch.",
+  "sim": 0.91,
+  "how": "text"
+ },
+ "WARMUP_12": {
+  "dur": 2.94,
+  "file": "29.mp3",
+  "start": 592.33,
+  "heard": "Zavolaj maminku, nech ťa pošteklí.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FUNNY_WAKE_01": {
+  "dur": 6.7,
+  "file": "29.mp3",
+  "start": 597.28,
+  "heard": "Vieš, čo robí ospaly slimák? Ide ešte pomalšie, ale my budeme rýchli ako blésk.",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "FUNNY_WAKE_02": {
+  "dur": 6.8,
+  "file": "29.mp3",
+  "start": 605.19,
+  "heard": "Aj medvede ráno zývajú takto. Zkúst to aj ty.",
+  "sim": 0.86,
+  "how": "text"
+ },
+ "FUNNY_WAKE_03": {
+  "dur": 5.7,
+  "file": "29.mp3",
+  "start": 613.59,
+  "heard": "Tvoje pery si teraz obleču úsmev. Raz, dva, tri.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FUNNY_WAKE_04": {
+  "dur": 5.1,
+  "file": "29.mp3",
+  "start": 620.18,
+  "heard": "Jednorožec mi povedal, že dnes bude veľmi dobrý deň.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "FUNNY_WAKE_05": {
+  "dur": 5.4,
+  "file": "29.mp3",
+  "start": 627.0,
+  "heard": "Zlá nalada vypadni. Odfúknime ju spolu.",
+  "sim": 0.91,
+  "how": "text"
+ },
+ "FUNNY_WAKE_06": {
+  "dur": 5.0,
+  "file": "29.mp3",
+  "start": 633.97,
+  "heard": "Ja viem, čo pomôže. Malá hádanka a veľký úspech.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "TRANS_01": {
+  "dur": 3.8,
+  "file": "29.mp3",
+  "start": 640.79,
+  "heard": "Poďme ďalej. Čaká nás nové dobrodružstvo.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "TRANS_02": {
+  "dur": 2.1,
+  "file": "29.mp3",
+  "start": 646.25,
+  "heard": "Si pripravená na ďalšiu hádanku?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "TRANS_03": {
+  "dur": 4.4,
+  "file": "29.mp3",
+  "start": 649.85,
+  "heard": "Nadýchni sa. A vy dýchni.",
+  "sim": 0.76,
+  "how": "text"
+ },
+ "TRANS_04": {
+  "dur": 7.1,
+  "file": "29.mp3",
+  "start": 655.05,
+  "heard": "I je sanato. Drž sa jednorože z nás odvezie do ďalšieho levelu.",
+  "sim": 0.86,
+  "how": "text"
+ },
+ "TRANS_05": {
+  "dur": 4.2,
+  "file": "29.mp3",
+  "start": 663.36,
+  "heard": "Čo je toto? Nový level!",
+  "sim": 0.91,
+  "how": "text"
+ },
+ "TRANS_06": {
+  "dur": 3.2,
+  "file": "29.mp3",
+  "start": 668.43,
+  "heard": "Ešte kúsok a máš celé ráno vyhrané.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OUTRO_02": {
+  "dur": 3.3,
+  "file": "29.mp3",
+  "start": 672.92,
+  "heard": "Dnes si nazbierala úplne všetky hviezdičky.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OUTRO_03": {
+  "dur": 3.3,
+  "file": "29.mp3",
+  "start": 677.64,
+  "heard": "Tvoja nová nálepka je už v albume.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "OUTRO_04": {
+  "dur": 4.5,
+  "file": "29.mp3",
+  "start": 681.98,
+  "heard": "Teraz sa rýchlo obliecť, vyčistiť zuby a hurá,",
+  "sim": 0.93,
+  "how": "delené"
+ },
+ "W_EN_UNICORN_Q": {
+  "dur": 1.2,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 1.33,
+  "heard": "Unicorn!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_CAT_Q": {
+  "dur": 0.71,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 3.98,
+  "heard": "Ket?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_DOG_Q": {
+  "dur": 0.92,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 5.75,
+  "heard": "Dook?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_COW_Q": {
+  "dur": 0.9,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 7.95,
+  "heard": "Kau?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_PIG_Q": {
+  "dur": 0.54,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 10.29,
+  "heard": "Big?",
+  "sim": 0.67,
+  "how": "text"
+ },
+ "W_EN_HORSE_Q": {
+  "dur": 0.94,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 12.34,
+  "heard": "Horce?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_SHEEP_Q": {
+  "dur": 1.26,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 14.23,
+  "heard": "Feeep!",
+  "sim": 0.67,
+  "how": "text"
+ },
+ "W_EN_HEN_Q": {
+  "dur": 0.68,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 16.39,
+  "heard": "N?",
+  "sim": 0.5,
+  "how": "text"
+ },
+ "W_EN_DUCK_Q": {
+  "dur": 0.65,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 18.19,
+  "heard": "Dak.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_ELEPHANT_Q": {
+  "dur": 0.91,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 19.97,
+  "heard": "Elefant?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_LION_Q": {
+  "dur": 0.95,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 22.08,
+  "heard": "Lion?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_GIRAFFE_Q": {
+  "dur": 0.95,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 24.14,
+  "heard": "Čiráf?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_FISH_Q": {
+  "dur": 0.65,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 26.46,
+  "heard": "Fish,",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_FROG_Q": {
+  "dur": 0.78,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 27.9,
+  "heard": "Frog,",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_RABBIT_Q": {
+  "dur": 2.22,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 29.18,
+  "heard": "Rabbit",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_BEAR_Q": {
+  "dur": 1.26,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 32.33,
+  "heard": "BEAR",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_MOUSE_Q": {
+  "dur": 0.92,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 34.54,
+  "heard": "Maus?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_BUTTERFLY_Q": {
+  "dur": 1.1,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 36.74,
+  "heard": "Butterfly!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_MONKEY_Q": {
+  "dur": 0.92,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 39.12,
+  "heard": "Monkey?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_TIGER_Q": {
+  "dur": 0.77,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 41.32,
+  "heard": "Tájga?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_ZEBRA_Q": {
+  "dur": 0.88,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 43.45,
+  "heard": "Zebra?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_PENGUIN_Q": {
+  "dur": 0.85,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 45.66,
+  "heard": "Pinguín?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_OWL_Q": {
+  "dur": 0.78,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 47.64,
+  "heard": "Ól.",
+  "sim": 0.8,
+  "how": "text"
+ },
+ "W_EN_FOX_Q": {
+  "dur": 0.76,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 49.85,
+  "heard": "Fox",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_SQUIRREL_Q": {
+  "dur": 1.45,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 50.84,
+  "heard": "Squirrel",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_HEDGEHOG_Q": {
+  "dur": 0.92,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 54.31,
+  "heard": "Hedgehog?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_TURTLE_Q": {
+  "dur": 1.09,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 56.49,
+  "heard": "Turtel?",
+  "sim": 0.92,
+  "how": "delené"
+ },
+ "W_EN_SNAIL_Q": {
+  "dur": 1.13,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 57.92,
+  "heard": "Snail?",
+  "sim": 0.92,
+  "how": "delené"
+ },
+ "W_EN_LADYBUG_Q": {
+  "dur": 0.94,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 60.47,
+  "heard": "Ladybug?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_BEE_Q": {
+  "dur": 0.8,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 62.62,
+  "heard": "B?",
+  "sim": 0.5,
+  "how": "text"
+ },
+ "W_EN_SNAKE_Q": {
+  "dur": 0.94,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 64.61,
+  "heard": "Snake?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_WOLF_Q": {
+  "dur": 0.87,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 66.65,
+  "heard": "VOLF?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_DEER_Q": {
+  "dur": 1.43,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 68.54,
+  "heard": "Deer?",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_BAT_Q": {
+  "dur": 1.48,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 69.84,
+  "heard": "Bat?",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_EAGLE_Q": {
+  "dur": 0.76,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 72.23,
+  "heard": "EGLE",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_HIPPO_Q": {
+  "dur": 0.79,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 74.4,
+  "heard": "Hypo!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_CROCODILE_Q": {
+  "dur": 0.98,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 76.42,
+  "heard": "Krokodil",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_DOLPHIN_Q": {
+  "dur": 0.83,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 78.29,
+  "heard": "Dolfin?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_SHARK_Q": {
+  "dur": 0.86,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 80.06,
+  "heard": "Šark?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_WHALE_Q": {
+  "dur": 1.35,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 81.94,
+  "heard": "whale,",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_OCTOPUS_Q": {
+  "dur": 0.95,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 83.61,
+  "heard": "Octopus",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_PARROT_Q": {
+  "dur": 0.93,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 86.13,
+  "heard": "Barret?",
+  "sim": 0.67,
+  "how": "text"
+ },
+ "W_EN_KANGAROO_Q": {
+  "dur": 0.94,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 88.31,
+  "heard": "Kengelu!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_PANDA_Q": {
+  "dur": 0.69,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 90.5,
+  "heard": "Banda?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_CAMEL_Q": {
+  "dur": 1.46,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 92.17,
+  "heard": "Cable",
+  "sim": 0.6,
+  "how": "text"
+ },
+ "W_EN_FLAMINGO_Q": {
+  "dur": 1.9,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 93.76,
+  "heard": "Flamingo",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_DINOSAUR_Q": {
+  "dur": 1.28,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 95.87,
+  "heard": "Dinosaur",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_ROOSTER_Q": {
+  "dur": 1.44,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 98.2,
+  "heard": "Rooster",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_GOAT_Q": {
+  "dur": 1.24,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 99.93,
+  "heard": "Goat",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_DONKEY_Q": {
+  "dur": 1.68,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 101.57,
+  "heard": "Donkey",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_UNICORN": {
+  "dur": 0.44,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 102.88,
+  "heard": "Unicorn",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_CAT": {
+  "dur": 2.03,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 104.95,
+  "heard": "Cat",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_DOG": {
+  "dur": 0.87,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 107.03,
+  "heard": "Dog",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_PIG": {
+  "dur": 0.62,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 111.67,
+  "heard": "PIK!",
+  "sim": 0.67,
+  "how": "text"
+ },
+ "W_EN_HORSE": {
+  "dur": 0.94,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 113.28,
+  "heard": "Horc.",
+  "sim": 0.63,
+  "how": "delené"
+ },
+ "W_EN_SHEEP": {
+  "dur": 0.87,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 114.51,
+  "heard": "Šíp.",
+  "sim": 0.63,
+  "how": "delené"
+ },
+ "W_EN_HEN": {
+  "dur": 0.7,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 116.93,
+  "heard": "hen.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_DUCK": {
+  "dur": 0.66,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 118.69,
+  "heard": "Dak.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_ELEPHANT": {
+  "dur": 0.81,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 120.52,
+  "heard": "Elefant",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_LION": {
+  "dur": 0.86,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 122.47,
+  "heard": "LION",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_GIRAFFE": {
+  "dur": 1.02,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 124.25,
+  "heard": "Giráf",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_FISH": {
+  "dur": 0.58,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 126.43,
+  "heard": "Feš!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_FROG": {
+  "dur": 1.01,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 128.75,
+  "heard": "FROG",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_RABBIT": {
+  "dur": 0.75,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 131.1,
+  "heard": "Rebit.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_BEAR": {
+  "dur": 0.75,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 132.99,
+  "heard": "Bééé",
+  "sim": 0.75,
+  "how": "text"
+ },
+ "W_EN_MOUSE": {
+  "dur": 0.8,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 134.98,
+  "heard": "Maus",
+  "sim": 0.9,
+  "how": "delené"
+ },
+ "W_EN_BUTTERFLY": {
+  "dur": 1.03,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 136.28,
+  "heard": "Butterfly",
+  "sim": 0.9,
+  "how": "delené"
+ },
+ "W_EN_MONKEY": {
+  "dur": 0.82,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 138.73,
+  "heard": "Monkey",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_TIGER": {
+  "dur": 0.79,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 140.58,
+  "heard": "TIGER",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_ZEBRA": {
+  "dur": 0.82,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 142.37,
+  "heard": "ZEBRA",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_PENGUIN": {
+  "dur": 0.74,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 144.47,
+  "heard": "PINGWIN",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_OWL": {
+  "dur": 0.74,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 146.32,
+  "heard": "Úl.",
+  "sim": 0.57,
+  "how": "text"
+ },
+ "W_EN_FOX": {
+  "dur": 0.65,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 148.1,
+  "heard": "Fox.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_SQUIRREL": {
+  "dur": 0.96,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 149.91,
+  "heard": "Squirrel",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_HEDGEHOG": {
+  "dur": 0.93,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 151.22,
+  "heard": "Hedgehog",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_TURTLE": {
+  "dur": 0.64,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 153.77,
+  "heard": "Turtle?",
+  "sim": 0.83,
+  "how": "delené"
+ },
+ "W_EN_SNAIL": {
+  "dur": 0.86,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 154.92,
+  "heard": "Snajú.",
+  "sim": 0.83,
+  "how": "delené"
+ },
+ "W_EN_LADYBUG": {
+  "dur": 0.9,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 157.66,
+  "heard": "Ladybug",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_BEE": {
+  "dur": 0.76,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 159.66,
+  "heard": "B.",
+  "sim": 0.5,
+  "how": "text"
+ },
+ "W_EN_SNAKE": {
+  "dur": 0.82,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 161.69,
+  "heard": "Snake.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_WOLF": {
+  "dur": 1.0,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 163.45,
+  "heard": "VOLF",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_DEER": {
+  "dur": 0.75,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 165.56,
+  "heard": "Deer.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_BAT": {
+  "dur": 0.7,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 167.56,
+  "heard": "Bet.",
+  "sim": 0.67,
+  "how": "text"
+ },
+ "W_EN_EAGLE": {
+  "dur": 0.77,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 169.59,
+  "heard": "EGLE",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_HIPPO": {
+  "dur": 0.78,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 171.64,
+  "heard": "Hypo!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_CROCODILE": {
+  "dur": 0.89,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 173.92,
+  "heard": "Krokodil",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_DOLPHIN": {
+  "dur": 0.77,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 176.22,
+  "heard": "Dolfin",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_SHARK": {
+  "dur": 0.73,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 178.04,
+  "heard": "Shark!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_WHALE": {
+  "dur": 0.77,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 179.82,
+  "heard": "Véjo!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_OCTOPUS": {
+  "dur": 0.93,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 181.89,
+  "heard": "octopus",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_PARROT": {
+  "dur": 0.64,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 182.98,
+  "heard": "parrot",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_EN_KANGAROO": {
+  "dur": 0.87,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 185.25,
+  "heard": "kangaroo",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_PANDA": {
+  "dur": 0.66,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 188.14,
+  "heard": "Panda.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_CAMEL": {
+  "dur": 0.65,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 190.2,
+  "heard": "Kámo!",
+  "sim": 0.6,
+  "how": "text"
+ },
+ "W_EN_FLAMINGO": {
+  "dur": 0.87,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 191.99,
+  "heard": "Flamingo!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_DINOSAUR": {
+  "dur": 0.95,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 193.99,
+  "heard": "Dinosaur.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_ROOSTER": {
+  "dur": 0.82,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 195.98,
+  "heard": "Rústo",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_EN_GOAT": {
+  "dur": 0.75,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 197.89,
+  "heard": "Gold.",
+  "sim": 0.5,
+  "how": "text"
+ },
+ "W_EN_DONKEY": {
+  "dur": 0.72,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 199.6,
+  "heard": "Dankí.",
+  "sim": 0.55,
+  "how": "text"
+ },
+ "W_UNICORN": {
+  "dur": 2.5,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 203.16,
+  "heard": "jednorožec",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_CAT": {
+  "dur": 1.0,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 205.36,
+  "heard": "mačička",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_DOG": {
+  "dur": 0.82,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 207.7,
+  "heard": "psík",
+  "sim": 0.75,
+  "how": "text"
+ },
+ "W_COW": {
+  "dur": 0.76,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 210.22,
+  "heard": "Krava.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_PIG": {
+  "dur": 0.99,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 212.42,
+  "heard": "Práciatko!",
+  "sim": 0.89,
+  "how": "text"
+ },
+ "W_HORSE": {
+  "dur": 0.86,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 214.58,
+  "heard": "koník",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_SHEEP": {
+  "dur": 0.87,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 216.72,
+  "heard": "Ovečka",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_HEN": {
+  "dur": 2.43,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 218.71,
+  "heard": "sliepka Rybka",
+  "sim": 0.9,
+  "how": "delené"
+ },
+ "W_DUCK": {
+  "dur": 0.89,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 220.84,
+  "heard": "Kačička",
+  "sim": 0.9,
+  "how": "delené"
+ },
+ "W_ELEPHANT": {
+  "dur": 0.77,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 222.95,
+  "heard": "Sloň",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_LION": {
+  "dur": 0.68,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 224.91,
+  "heard": "Levo.",
+  "sim": 0.86,
+  "how": "text"
+ },
+ "W_GIRAFFE": {
+  "dur": 0.75,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 226.74,
+  "heard": "Žirafom.",
+  "sim": 0.77,
+  "how": "text"
+ },
+ "W_FISH": {
+  "dur": 0.78,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 228.66,
+  "heard": "Rybka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_FROG": {
+  "dur": 0.81,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 230.37,
+  "heard": "Žabka",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_RABBIT": {
+  "dur": 0.82,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 232.61,
+  "heard": "Zaiko.",
+  "sim": 0.8,
+  "how": "text"
+ },
+ "W_BEAR": {
+  "dur": 1.04,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 234.61,
+  "heard": "Medveč.",
+  "sim": 0.83,
+  "how": "text"
+ },
+ "W_MOUSE": {
+  "dur": 0.78,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 236.63,
+  "heard": "Miška.",
+  "sim": 0.8,
+  "how": "text"
+ },
+ "W_BUTTERFLY": {
+  "dur": 1.01,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 238.51,
+  "heard": "motíle.",
+  "sim": 0.73,
+  "how": "text"
+ },
+ "W_MONKEY": {
+  "dur": 0.72,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 240.6,
+  "heard": "opica.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_TIGER": {
+  "dur": 0.61,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 242.62,
+  "heard": "TIGER",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_ZEBRA": {
+  "dur": 0.66,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 244.47,
+  "heard": "Zebra.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_PENGUIN": {
+  "dur": 0.67,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 246.52,
+  "heard": "Stúčník",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "W_OWL": {
+  "dur": 0.59,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 248.55,
+  "heard": "Soba.",
+  "sim": 0.75,
+  "how": "text"
+ },
+ "W_FOX": {
+  "dur": 0.83,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 250.58,
+  "heard": "Legiška.",
+  "sim": 0.83,
+  "how": "text"
+ },
+ "W_SQUIRREL": {
+  "dur": 0.95,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 252.69,
+  "heard": "Beberíčka.",
+  "sim": 0.78,
+  "how": "text"
+ },
+ "W_HEDGEHOG": {
+  "dur": 0.68,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 254.85,
+  "heard": "Ješko.",
+  "sim": 0.8,
+  "how": "text"
+ },
+ "W_TURTLE": {
+  "dur": 0.92,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 256.62,
+  "heard": "Korytnečka.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "W_SNAIL": {
+  "dur": 0.89,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 259.16,
+  "heard": "Slobok!",
+  "sim": 0.5,
+  "how": "text"
+ },
+ "W_LADYBUG": {
+  "dur": 0.59,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 261.18,
+  "heard": "Lienka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_BEE": {
+  "dur": 0.78,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 262.99,
+  "heard": "včielka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_SNAKE": {
+  "dur": 0.58,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 265.0,
+  "heard": "Hat!",
+  "sim": 0.67,
+  "how": "text"
+ },
+ "W_WOLF": {
+  "dur": 0.58,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 266.77,
+  "heard": "Vok!",
+  "sim": 0.67,
+  "how": "text"
+ },
+ "W_DEER": {
+  "dur": 0.77,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 268.49,
+  "heard": "Jelen!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_BAT": {
+  "dur": 0.83,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 270.63,
+  "heard": "Nie topier.",
+  "sim": 0.89,
+  "how": "text"
+ },
+ "W_EAGLE": {
+  "dur": 0.62,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 272.63,
+  "heard": "Orl.",
+  "sim": 0.86,
+  "how": "text"
+ },
+ "W_HIPPO": {
+  "dur": 0.78,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 274.41,
+  "heard": "Groch.",
+  "sim": 0.8,
+  "how": "text"
+ },
+ "W_CROCODILE": {
+  "dur": 0.96,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 276.46,
+  "heard": "CROCODIL",
+  "sim": 0.75,
+  "how": "text"
+ },
+ "W_DOLPHIN": {
+  "dur": 1.05,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 278.31,
+  "heard": "Delfín.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_SHARK": {
+  "dur": 0.93,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 280.3,
+  "heard": "Žralok.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_WHALE": {
+  "dur": 0.97,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 282.36,
+  "heard": "Vejrba!",
+  "sim": 0.77,
+  "how": "text"
+ },
+ "W_OCTOPUS": {
+  "dur": 1.04,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 284.8,
+  "heard": "Hobotnice.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_PARROT": {
+  "dur": 0.91,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 286.9,
+  "heard": "Papagáj.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_KANGAROO": {
+  "dur": 0.78,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 288.72,
+  "heard": "Klokan.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_PANDA": {
+  "dur": 0.73,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 291.09,
+  "heard": "Panda.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_CAMEL": {
+  "dur": 0.55,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 293.08,
+  "heard": "Ďava",
+  "sim": 0.75,
+  "how": "text"
+ },
+ "W_FLAMINGO": {
+  "dur": 0.92,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 294.93,
+  "heard": "Plameniok!",
+  "sim": 0.89,
+  "how": "text"
+ },
+ "W_DINOSAUR": {
+  "dur": 1.34,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 296.79,
+  "heard": "DINOSAURUS",
+  "sim": 0.9,
+  "how": "delené"
+ },
+ "W_ROOSTER": {
+  "dur": 0.93,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 298.24,
+  "heard": "DINOSAURUS",
+  "sim": 0.9,
+  "how": "delené"
+ },
+ "W_GOAT": {
+  "dur": 3.9,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 300.78,
+  "heard": "Kozička Oslýk",
+  "sim": 0.74,
+  "how": "delené"
+ },
+ "W_DONKEY": {
+  "dur": 0.96,
+  "file": "29. 11. 2026 18.55.m4a",
+  "start": 304.36,
+  "heard": "Dieťatko",
+  "sim": 0.74,
+  "how": "delené"
+ },
+ "W_CERVENA_CIAPOCKA_Q": {
+  "dur": 1.66,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 0.0,
+  "heard": "Červená či japočka.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "W_VLK_Q": {
+  "dur": 0.6,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 4.04,
+  "heard": "Volk?",
+  "sim": 0.86,
+  "how": "text"
+ },
+ "W_TRI_PRASIATKA_Q": {
+  "dur": 1.25,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 6.72,
+  "heard": "Triprásiatka.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "W_JEZIBABA_Q": {
+  "dur": 0.98,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 9.2,
+  "heard": "Ježi papa.",
+  "sim": 0.71,
+  "how": "text"
+ },
+ "W_ZLATA_RYBKA_Q": {
+  "dur": 1.14,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 11.74,
+  "heard": "Zláta rybka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_DRAK_Q": {
+  "dur": 1.33,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 14.43,
+  "heard": "Sedem hlaví drak",
+  "sim": 0.9,
+  "how": "text"
+ },
+ "W_POPOLUSKA_Q": {
+  "dur": 1.03,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 17.51,
+  "heard": "Popolužka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_SNEHULIENKA_Q": {
+  "dur": 1.23,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 19.95,
+  "heard": "Sniehulienka.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "W_TRPASLIK_Q": {
+  "dur": 1.05,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 22.71,
+  "heard": "Terpaslýk",
+  "sim": 0.82,
+  "how": "text"
+ },
+ "W_JANKO_HRASKO_Q": {
+  "dur": 1.25,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 25.11,
+  "heard": "Janko Hráško?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_JANKO_MARIENKA_Q": {
+  "dur": 1.5,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 28.01,
+  "heard": "Janko Amarienka",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "W_KOCUR_Q": {
+  "dur": 1.35,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 31.07,
+  "heard": "Kocúr v čísmech.",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "W_PINOKIO_Q": {
+  "dur": 0.93,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 33.85,
+  "heard": "Pinokio!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_ZABI_KRAL_Q": {
+  "dur": 1.66,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 36.25,
+  "heard": "Jabi Král?",
+  "sim": 0.89,
+  "how": "text"
+ },
+ "W_RUZENKA_Q": {
+  "dur": 1.66,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 39.05,
+  "heard": "šípková rúženka",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_PRINCEZNA_HRASOK_Q": {
+  "dur": 1.64,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 42.11,
+  "heard": "Princesna na hrážku?",
+  "sim": 0.89,
+  "how": "text"
+ },
+ "W_ZLATOVLASKA_Q": {
+  "dur": 1.37,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 45.1,
+  "heard": "Zlato vlaska!",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "W_MARUSKA_Q": {
+  "dur": 0.94,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 47.97,
+  "heard": "Maruška?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_VODNIK_Q": {
+  "dur": 1.01,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 50.26,
+  "heard": "Vodník?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_SNEHOVA_KRALOVNA_Q": {
+  "dur": 1.63,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 52.36,
+  "heard": "Snihová kráľuna!",
+  "sim": 0.84,
+  "how": "text"
+ },
+ "W_CERVENA_CIAPOCKA": {
+  "dur": 2.65,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 56.51,
+  "heard": "Červená čiapočka",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_VLK": {
+  "dur": 0.61,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 59.12,
+  "heard": "Vlk",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_TRI_PRASIATKA": {
+  "dur": 1.43,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 61.58,
+  "heard": "3 prasiatka",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_JEZIBABA": {
+  "dur": 1.38,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 64.29,
+  "heard": "Ježi, baba.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "W_ZLATA_RYBKA": {
+  "dur": 1.42,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 66.82,
+  "heard": "Zlata rybka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_DRAK": {
+  "dur": 1.75,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 69.09,
+  "heard": "7 hlaví drak.",
+  "sim": 0.9,
+  "how": "text"
+ },
+ "W_POPOLUSKA": {
+  "dur": 2.07,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 72.51,
+  "heard": "Popoluška",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_SNEHULIENKA": {
+  "dur": 3.3,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 74.28,
+  "heard": "Snehulienka tapasnýk.",
+  "sim": 0.9,
+  "how": "text"
+ },
+ "W_TRPASLIK": {
+  "dur": 0.84,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 78.91,
+  "heard": "Janko",
+  "sim": 0.9,
+  "how": "delené"
+ },
+ "W_JANKO_HRASKO": {
+  "dur": 0.77,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 79.46,
+  "heard": "Hraško",
+  "sim": 0.9,
+  "how": "delené"
+ },
+ "W_JANKO_MARIENKA": {
+  "dur": 1.64,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 81.26,
+  "heard": "Janko Amarienka",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "W_KOCUR": {
+  "dur": 1.74,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 83.94,
+  "heard": "Kocúr včišme.",
+  "sim": 0.74,
+  "how": "text"
+ },
+ "W_PINOKIO": {
+  "dur": 1.15,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 86.98,
+  "heard": "Pinokio.",
+  "sim": 0.94,
+  "how": "delené"
+ },
+ "W_ZABI_KRAL": {
+  "dur": 2.1,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 87.93,
+  "heard": "Žabý král.",
+  "sim": 0.94,
+  "how": "delené"
+ },
+ "W_RUZENKA": {
+  "dur": 2.51,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 91.1,
+  "heard": "Šípková ruženka",
+  "sim": 0.93,
+  "how": "delené"
+ },
+ "W_PRINCEZNA_HRASOK": {
+  "dur": 1.87,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 93.32,
+  "heard": "Princesná nahrážku",
+  "sim": 0.93,
+  "how": "delené"
+ },
+ "W_ZLATOVLASKA": {
+  "dur": 1.19,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 96.23,
+  "heard": "Zlatovláska!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_MARUSKA": {
+  "dur": 0.88,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 98.75,
+  "heard": "Maruška",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_VODNIK": {
+  "dur": 1.12,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 100.8,
+  "heard": "Vodník",
+  "sim": 0.83,
+  "how": "delené"
+ },
+ "W_SNEHOVA_KRALOVNA": {
+  "dur": 3.6,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 102.32,
+  "heard": "Snehová kráľ 1",
+  "sim": 0.83,
+  "how": "delené"
+ },
+ "W_NUM_2_Q": {
+  "dur": 0.72,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 107.18,
+  "heard": "Dva.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_NUM_3_Q": {
+  "dur": 0.73,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 109.53,
+  "heard": "Trí...",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_NUM_4_Q": {
+  "dur": 0.95,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 111.13,
+  "heard": "Štiri?",
+  "sim": 0.8,
+  "how": "text"
+ },
+ "W_NUM_5_Q": {
+  "dur": 1.1,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 113.3,
+  "heard": "Peč?",
+  "sim": 0.33,
+  "how": "text"
+ },
+ "W_NUM_6_Q": {
+  "dur": 1.41,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 115.75,
+  "heard": "6",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_NUM_7_Q": {
+  "dur": 0.95,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 117.14,
+  "heard": "7",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_NUM_8_Q": {
+  "dur": 0.86,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 120.19,
+  "heard": "Awesome!",
+  "sim": 0.36,
+  "how": "text"
+ },
+ "W_NUM_9_Q": {
+  "dur": 0.88,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 122.42,
+  "heard": "9?",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_NUM_10_Q": {
+  "dur": 0.88,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 124.86,
+  "heard": "Kej sač?",
+  "sim": 0.5,
+  "how": "text"
+ },
+ "W_NUM_1": {
+  "dur": 0.69,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 127.94,
+  "heard": "Jeden",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_NUM_2": {
+  "dur": 0.82,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 129.59,
+  "heard": "Dovahujem.",
+  "sim": 0.5,
+  "how": "text"
+ },
+ "W_NUM_3": {
+  "dur": 0.41,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 131.93,
+  "heard": "3",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_NUM_4": {
+  "dur": 0.63,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 133.88,
+  "heard": "štiri.",
+  "sim": 0.8,
+  "how": "text"
+ },
+ "W_NUM_5": {
+  "dur": 0.56,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 136.14,
+  "heard": "Peč.",
+  "sim": 0.33,
+  "how": "text"
+ },
+ "W_NUM_6": {
+  "dur": 0.76,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 138.19,
+  "heard": "šest.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_NUM_7": {
+  "dur": 0.79,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 140.23,
+  "heard": "sediem.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_NUM_8": {
+  "dur": 0.69,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 142.29,
+  "heard": "Awesome!",
+  "sim": 0.36,
+  "how": "text"
+ },
+ "W_NUM_9": {
+  "dur": 0.86,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 144.2,
+  "heard": "Ďaveč.",
+  "sim": 0.4,
+  "how": "text"
+ },
+ "W_NUM_10": {
+  "dur": 0.89,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 146.11,
+  "heard": "10",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_COL_RED_Q": {
+  "dur": 1.37,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 149.35,
+  "heard": "Červený",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_COL_BLUE_Q": {
+  "dur": 0.87,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 151.2,
+  "heard": "Modrý",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_COL_YELLOW_Q": {
+  "dur": 1.01,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 153.8,
+  "heard": "žoltý...",
+  "sim": 0.89,
+  "how": "text"
+ },
+ "W_COL_GREEN_Q": {
+  "dur": 1.15,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 155.93,
+  "heard": "Zelený!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_COL_ORANGE_Q": {
+  "dur": 1.3,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 158.29,
+  "heard": "Oranžový!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_COL_PURPLE_Q": {
+  "dur": 1.22,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 161.17,
+  "heard": "Fialový!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_COL_PINK_Q": {
+  "dur": 1.09,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 163.88,
+  "heard": "Róžový!",
+  "sim": 0.83,
+  "how": "text"
+ },
+ "W_COL_WHITE_Q": {
+  "dur": 0.92,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 166.21,
+  "heard": "Biali?",
+  "sim": 0.62,
+  "how": "text"
+ },
+ "W_COL_BLACK_Q": {
+  "dur": 1.04,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 168.51,
+  "heard": "Čierni?",
+  "sim": 0.83,
+  "how": "text"
+ },
+ "W_COL_BROWN_Q": {
+  "dur": 1.04,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 170.85,
+  "heard": "Aňa dí...",
+  "sim": 0.4,
+  "how": "text"
+ },
+ "W_COL_LIGHTBLUE_Q": {
+  "dur": 3.7,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 173.3,
+  "heard": "CV. Svetlo modrý!",
+  "sim": 0.85,
+  "how": "text"
+ },
+ "W_SHP_CIRCLE_Q": {
+  "dur": 0.74,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 178.21,
+  "heard": "Krúch?",
+  "sim": 0.89,
+  "how": "text"
+ },
+ "W_SHP_SQUARE_Q": {
+  "dur": 1.0,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 180.31,
+  "heard": "Štorec?",
+  "sim": 0.92,
+  "how": "text"
+ },
+ "W_SHP_TRIANGLE_Q": {
+  "dur": 1.21,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 182.66,
+  "heard": "Trojuholník",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_SHP_HEART_Q": {
+  "dur": 1.07,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 186.04,
+  "heard": "Serdíčko?",
+  "sim": 0.88,
+  "how": "text"
+ },
+ "W_SHP_STAR_Q": {
+  "dur": 0.91,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 188.7,
+  "heard": "Riesda?",
+  "sim": 0.62,
+  "how": "text"
+ },
+ "W_SHP_RECTANGLE_Q": {
+  "dur": 1.24,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 191.14,
+  "heard": "Obtolšník.",
+  "sim": 0.74,
+  "how": "text"
+ },
+ "W_SHP_OVAL_Q": {
+  "dur": 0.93,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 193.54,
+  "heard": "Ovál!",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "W_SHP_MOON_Q": {
+  "dur": 1.2,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 195.64,
+  "heard": "Polme siac.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "W_SHP_DIAMOND_Q": {
+  "dur": 2.56,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 198.08,
+  "heard": "Kosoštvorec",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "W_SHP_HEXAGON_Q": {
+  "dur": 1.45,
+  "file": "29. 11. 2026 19.00.m4a",
+  "start": 200.34,
+  "heard": "Šesťuholník",
+  "sim": 1.0,
+  "how": "delené"
+ },
+ "FACT_UNICORN": {
+  "dur": 6.8,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 0.0,
+  "heard": "Jednorožec žije iba v rozprávkach a má jeden roh.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_CAT": {
+  "dur": 3.1,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 8.86,
+  "heard": "Mačička v tme bí lepšie ako my.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "FACT_DOG": {
+  "dur": 3.6,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 14.21,
+  "heard": "Psík cíti voňavky o mnoho lepšie ako človek.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_COW": {
+  "dur": 1.83,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 19.37,
+  "heard": "Krava nám dáva mliego.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "FACT_PIG": {
+  "dur": 3.7,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 22.25,
+  "heard": "Prasiatko sa báľa v blate, aby sa ochladilo.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "FACT_HORSE": {
+  "dur": 2.66,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 28.52,
+  "heard": "Koník vie spať aj po stojačky.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "FACT_SHEEP": {
+  "dur": 2.88,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 33.3,
+  "heard": "Z vlny ovečky sa robia teplé svetre.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_HEN": {
+  "dur": 2.02,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 38.34,
+  "heard": "Slépka z náša vajíčka.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "FACT_DUCK": {
+  "dur": 2.8,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 42.31,
+  "heard": "Kačička má perie, ktoré nepremokne.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_ELEPHANT": {
+  "dur": 2.79,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 46.84,
+  "heard": "Slob pije vodu pomocou hobota.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "FACT_LION": {
+  "dur": 3.5,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 50.99,
+  "heard": "Lev je kraj zvierát a cezdeň veľa spínka.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_GIRAFFE": {
+  "dur": 4.2,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 56.99,
+  "heard": "Žirafa je vyššia ako dvaja tatinkovia postaveny na sebe.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "FACT_FISH": {
+  "dur": 2.48,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 63.23,
+  "heard": "Rybka dícha podvodovužia brami.",
+  "sim": 0.9,
+  "how": "text"
+ },
+ "FACT_FROG": {
+  "dur": 2.85,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 67.65,
+  "heard": "Žabka bola najprv malý žubrienok.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_RABBIT": {
+  "dur": 2.8,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 72.39,
+  "heard": "Zajkoma dle uši, aby dobre počul.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_BEAR": {
+  "dur": 2.5,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 77.36,
+  "heard": "Medved celú zimu spí v brlo.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_MOUSE": {
+  "dur": 3.1,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 81.82,
+  "heard": "Miška sa zmesti aj do maličkej dierky.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_BUTTERFLY": {
+  "dur": 2.19,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 86.83,
+  "heard": "Motýl bol najprvou húsenica.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_MONKEY": {
+  "dur": 4.4,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 90.93,
+  "heard": "Niektoré opice sa vedia držať chvostom ako piatou rukou.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TIGER": {
+  "dur": 2.53,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 96.91,
+  "heard": "Každý tigér má pasiky trochu inak.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_ZEBRA": {
+  "dur": 2.41,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 101.49,
+  "heard": "Zebra vyzerá ako koník v pyšame.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_PENGUIN": {
+  "dur": 3.2,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 106.54,
+  "heard": "Tučňak nebí lietať, ale výborne pláva.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "FACT_OWL": {
+  "dur": 3.3,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 111.18,
+  "heard": "Soba vie otočiť hlavu skoro úplne dozadu.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_FOX": {
+  "dur": 3.4,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 116.61,
+  "heard": "Líška sa v zime prikrýva svojim huňatým chvostom.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_SQUIRREL": {
+  "dur": 2.71,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 121.96,
+  "heard": "Beberička si na zimu schováva o riešky.",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "FACT_HEDGEHOG": {
+  "dur": 3.4,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 126.57,
+  "heard": "Ješko má na chrbte tisíce pichliačov.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_TURTLE": {
+  "dur": 2.89,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 131.93,
+  "heard": "Koritnačka nosí svoj domček stále na chrbte.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "FACT_SNAIL": {
+  "dur": 2.43,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 136.81,
+  "heard": "Snímak nosi ulitu a kodomček.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_LADYBUG": {
+  "dur": 2.55,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 141.26,
+  "heard": "Lenkama na krínlách čierne bodky.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "FACT_BEE": {
+  "dur": 1.27,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 145.25,
+  "heard": "Či jonka robí med?",
+  "sim": 0.79,
+  "how": "text"
+ },
+ "FACT_SNAKE": {
+  "dur": 3.7,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 148.18,
+  "heard": "Had nemá nohy a predsa sa rýchlo pojibuje.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "FACT_WOLF": {
+  "dur": 3.7,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 153.38,
+  "heard": "Volky žijú v skupine, ktorá sa volá svorka.",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "FACT_DEER": {
+  "dur": 3.2,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 158.32,
+  "heard": "Jeleňovi každý rok narastú nové paroj.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_BAT": {
+  "dur": 3.3,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 164.08,
+  "heard": "Netopier spí dolu hlavou a lieta v noci.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_EAGLE": {
+  "dur": 3.1,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 169.61,
+  "heard": "Oroho z výšky uvidí aj maličku myšku.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_HIPPO": {
+  "dur": 3.8,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 174.77,
+  "heard": "Hroch je celý deň vo vode, aby mu nebolo horúco.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_CROCODILE": {
+  "dur": 2.18,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 180.42,
+  "heard": "Krokodil nevie vyplaziť jazyk.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_DOLPHIN": {
+  "dur": 3.1,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 184.07,
+  "heard": "Delphiny sa rozprávajú pískaňím.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "FACT_SHARK": {
+  "dur": 2.79,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 188.53,
+  "heard": "Žralokoví stále rastú nové zúby.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_WHALE": {
+  "dur": 2.74,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 192.97,
+  "heard": "Beď ryba je najväčšie zviera na svete.",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "FACT_OCTOPUS": {
+  "dur": 2.43,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 198.36,
+  "heard": "Chobotnica má 8 ch.",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "FACT_PARROT": {
+  "dur": 2.71,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 203.11,
+  "heard": "Papagajby zopakovať? Čomu povieš?",
+  "sim": 0.89,
+  "how": "text"
+ },
+ "FACT_KANGAROO": {
+  "dur": 3.3,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 207.6,
+  "heard": "Klocka nosí mľáďa vo brecku na brušku.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "FACT_PANDA": {
+  "dur": 2.53,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 213.33,
+  "heard": "Panda je skoro celý deň bambus.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_CAMEL": {
+  "dur": 1.97,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 218.09,
+  "heard": "Java vydrži toho bez vody.",
+  "sim": 0.88,
+  "how": "text"
+ },
+ "FACT_FLAMINGO": {
+  "dur": 2.94,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 222.23,
+  "heard": "Plameniak je ružovi od jedla, ktoré je.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_DINOSAUR": {
+  "dur": 3.3,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 226.9,
+  "heard": "Dinosávy žili dávno, dávno pred ľuďmi.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_ROOSTER": {
+  "dur": 2.43,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 232.05,
+  "heard": "kohud ráno budí celý dvor.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_GOAT": {
+  "dur": 2.51,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 236.81,
+  "heard": "Kozička vie liest po skalách.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_DONKEY": {
+  "dur": 2.38,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 241.12,
+  "heard": "Hoslík unesie ťažky náklad.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "FACT_TRACK_CAT": {
+  "dur": 4.2,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 245.62,
+  "heard": "Mačička chodi po tichu, lebo pazúryky schová do labky.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_TRACK_DOG": {
+  "dur": 3.4,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 251.71,
+  "heard": "Pcík má v stope pazúryky, mačička nie.",
+  "sim": 0.92,
+  "how": "text"
+ },
+ "FACT_TRACK_DUCK": {
+  "dur": 4.5,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 257.23,
+  "heard": "Kačička má medzi prstami blanu ako plavecké žabky.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TRACK_HEN": {
+  "dur": 3.4,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 264.13,
+  "heard": "Vtáčia stopa vyzerá ako malá šípka.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TRACK_HUMAN": {
+  "dur": 2.92,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 269.29,
+  "heard": "Toto je stopa človeka, možno aj tvoja.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TRACK_BEAR": {
+  "dur": 3.5,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 274.12,
+  "heard": "Medveď má v stope 5 prstov ako človek.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TRACK_HORSE": {
+  "dur": 3.2,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 278.96,
+  "heard": "Koník ma nakopite podkovu a kotopánku.",
+  "sim": 0.93,
+  "how": "text"
+ },
+ "FACT_TRACK_COW": {
+  "dur": 3.1,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 283.96,
+  "heard": "Krava má kopito rozdelené na dve časti.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_TRACK_DEER": {
+  "dur": 3.8,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 288.23,
+  "heard": "Jelenť a srnka majú stopu ako srdiečko.",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "FACT_TRACK_RABBIT": {
+  "dur": 4.2,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 292.62,
+  "heard": "Zajko skáče, preto sú jeho dlhé zadné labky vpredu.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TRACK_SNAKE": {
+  "dur": 4.1,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 298.89,
+  "heard": "Had nemá nohy, takže necháva vlnouku.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_TRACK_ELEPHANT": {
+  "dur": 4.5,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 303.84,
+  "heard": "Sloň má stopu veľkú ako tanier.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TRACK_MOUSE": {
+  "dur": 3.7,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 308.49,
+  "heard": "Myška ťahá po snehu chvostík.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TRACK_FOX": {
+  "dur": 4.1,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 313.54,
+  "heard": "Lížka kladie labky presne za sebá ako modelka.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "FACT_TRACK_HEDGEHOG": {
+  "dur": 5.0,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 319.34,
+  "heard": "Ješko má lapky skoro ako maličké ručičky.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "FACT_TRACK_DINOSAUR": {
+  "dur": 4.2,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 326.96,
+  "heard": "Aj dinosaury nechali stopy, ktoré nájdeme do dnes kameňoch.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_TALE_CERVENA_CIAPOCKA": {
+  "dur": 2.99,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 333.39,
+  "heard": "Nesie babičke košík cez les.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TALE_VLK": {
+  "dur": 4.2,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 338.03,
+  "heard": "Bulk sa prezlikol za babičku, ale čiapočku neoklamal.",
+  "sim": 0.96,
+  "how": "text"
+ },
+ "FACT_TALE_TRI_PRASIATKA": {
+  "dur": 3.4,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 344.15,
+  "heard": "Najlepší domček bol ten, stehal.",
+  "sim": 0.9,
+  "how": "text"
+ },
+ "FACT_TALE_JEZIBABA": {
+  "dur": 3.2,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 348.45,
+  "heard": "Ježibaba bývala v perníkovej chalúbke.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_TALE_ZLATA_RYBKA": {
+  "dur": 2.71,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 354.53,
+  "heard": "Zlatá rybka vie splniť tri žalania.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TALE_DRAK": {
+  "dur": 3.9,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 359.99,
+  "heard": "Drag má v slovenské rozprávke až sedem hláv.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_TALE_POPOLUSKA": {
+  "dur": 2.86,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 365.68,
+  "heard": "Na plé se stratila sklenenú črievičku.",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "FACT_TALE_SNEHULIENKA": {
+  "dur": 2.99,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 370.22,
+  "heard": "bývala zo 7. trpaslíkmi v lese.",
+  "sim": 0.9,
+  "how": "text"
+ },
+ "FACT_TALE_TRPASLIK": {
+  "dur": 3.9,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 375.69,
+  "heard": "Trpaslíci pracujú v baňi a hľadajú drahé kamene.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TALE_JANKO_HRASKO": {
+  "dur": 3.7,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 381.83,
+  "heard": "Bol malý ako hrášok, ale veľmi silný.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TALE_JANKO_MARIENKA": {
+  "dur": 3.3,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 387.7,
+  "heard": "Našli v lese chalúbku z perníka.",
+  "sim": 0.97,
+  "how": "text"
+ },
+ "FACT_TALE_KOCUR": {
+  "dur": 4.1,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 393.17,
+  "heard": "Múdry kocúr pomôhol svojmu pánovi stať sa princom.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TALE_PINOKIO": {
+  "dur": 2.57,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 397.92,
+  "heard": "Keď klamal, narastal monos.",
+  "sim": 0.94,
+  "how": "text"
+ },
+ "FACT_TALE_ZABI_KRAL": {
+  "dur": 2.8,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 404.74,
+  "heard": "Zo žabky sa nakoniec stal princ.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TALE_RUZENKA": {
+  "dur": 2.26,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 409.33,
+  "heard": "spala celých storokov.",
+  "sim": 0.98,
+  "how": "text"
+ },
+ "FACT_TALE_PRINCEZNA_HRASOK": {
+  "dur": 3.5,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 412.83,
+  "heard": "Pocítila hrášok aj cez mnohoperín.",
+  "sim": 0.99,
+  "how": "text"
+ },
+ "FACT_TALE_ZLATOVLASKA": {
+  "dur": 1.81,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 418.68,
+  "heard": "Malavlasy ako zozlatá.",
+  "sim": 0.95,
+  "how": "text"
+ },
+ "FACT_TALE_MARUSKA": {
+  "dur": 3.5,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 422.41,
+  "heard": "Dvaná z mesiacikov jej v prostred zimi dalo jahody.",
+  "sim": 0.91,
+  "how": "text"
+ },
+ "FACT_TALE_VODNIK": {
+  "dur": 2.59,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 428.45,
+  "heard": "Vodník býva v rybníku pod vodou.",
+  "sim": 1.0,
+  "how": "text"
+ },
+ "FACT_TALE_SNEHOVA_KRALOVNA": {
+  "dur": 3.3,
+  "file": "29. 11. 2026 19.04.m4a",
+  "start": 432.6,
+  "heard": "Býva v paláci Zňadu, ďaleko na sévere. Ďakujem!",
+  "sim": 0.86,
+  "how": "text"
+ },
+ "SND_COW": {
+  "dur": 2.31,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 1.13,
+  "heard": "Zvuk.",
+  "sim": 0.25,
+  "how": "poradie"
+ },
+ "SND_DOG": {
+  "dur": 1.5,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 6.54,
+  "heard": "VUS, VUS, VUS, VUS",
+  "sim": 0.27,
+  "how": "poradie"
+ },
+ "SND_CAT": {
+  "dur": 2.09,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 10.32,
+  "heard": "Mňáááááá.",
+  "sim": 0.5,
+  "how": "poradie"
+ },
+ "SND_DUCK": {
+  "dur": 1.38,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 14.92,
+  "heard": "Kac kac kac kac kac",
+  "sim": 0.9,
+  "how": "poradie"
+ },
+ "SND_PIG": {
+  "dur": 1.35,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 19.32,
+  "heard": "",
+  "sim": 0.0,
+  "how": "poradie"
+ },
+ "SND_SHEEP": {
+  "dur": 1.52,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 22.64,
+  "heard": "Béééé",
+  "sim": 1.0,
+  "how": "poradie"
+ },
+ "SND_ROOSTER": {
+  "dur": 2.35,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 26.62,
+  "heard": "Kukuruku!",
+  "sim": 0.5,
+  "how": "poradie"
+ },
+ "SND_HEN": {
+  "dur": 3.3,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 31.18,
+  "heard": "",
+  "sim": 0.0,
+  "how": "poradie"
+ },
+ "SND_HORSE": {
+  "dur": 1.96,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 36.15,
+  "heard": "Ďakujem!",
+  "sim": 0.15,
+  "how": "poradie"
+ },
+ "SND_GOAT": {
+  "dur": 1.56,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 40.51,
+  "heard": "Meeeee...",
+  "sim": 0.91,
+  "how": "poradie"
+ },
+ "SND_FROG": {
+  "dur": 2.41,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 44.24,
+  "heard": "Máto. Poň.",
+  "sim": 0.24,
+  "how": "poradie"
+ },
+ "SND_BEE": {
+  "dur": 2.19,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 49.09,
+  "heard": "Brrrrrrrr",
+  "sim": 0.13,
+  "how": "poradie"
+ },
+ "SND_LION": {
+  "dur": 3.4,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 53.11,
+  "heard": "",
+  "sim": 0.0,
+  "how": "poradie"
+ },
+ "SND_OWL": {
+  "dur": 4.0,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 58.06,
+  "heard": "",
+  "sim": 0.0,
+  "how": "poradie"
+ },
+ "SND_SNAKE": {
+  "dur": 2.33,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 64.02,
+  "heard": "ZZZZZZZZZZZZZZZZZZZZZ",
+  "sim": 0.0,
+  "how": "poradie"
+ },
+ "SND_MOUSE": {
+  "dur": 2.29,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 68.16,
+  "heard": "Pipeipeipeipeipeipeipeipeipeipeipeipeipeipeipeipeipeipeipeipeipeipe",
+  "sim": 0.16,
+  "how": "poradie"
+ },
+ "SND_WOLF": {
+  "dur": 2.49,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 72.25,
+  "heard": "Boohoo!",
+  "sim": 0.0,
+  "how": "poradie"
+ },
+ "SND_DONKEY": {
+  "dur": 2.52,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 76.02,
+  "heard": "I, a, i, a...",
+  "sim": 1.0,
+  "how": "poradie"
+ },
+ "SND_ELEPHANT": {
+  "dur": 4.2,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 79.89,
+  "heard": "More To sous",
+  "sim": 0.25,
+  "how": "poradie"
+ },
+ "SND_MONKEY": {
+  "dur": 3.3,
+  "file": "29. 11. 2026 19.11.m4a",
+  "start": 85.32,
+  "heard": "Uhuhuhuru huh, hua",
+  "sim": 0.42,
+  "how": "poradie"
+ }
+}
