@@ -66,7 +66,7 @@ Podržať koliesko vpravo hore 3 s → príklad (napr. 7 + 8) → nastavenia: ja
 ## Fáza 2: Levely 2 a 3
 
 - **Kresby** sú v `art.js` ako canvas funkcie `ART.track()` a `ART.tale()` (vektor, žiadne obrázky), náhľad všetkých v `gallery.html`. Postavy majú jeden jasný atribút zo SPEC 8.2; farby úmyselne nie filmové (Snehulienka v zelených šatách, Pinokio so zelenou čiapkou bez pera, Kocúr sivý s modrým klobúkom).
-- **Levely 2 a 3 sa zapnú až po schválení galérie** (`ready: true` v `data.js`). Dovtedy sa dajú vyskúšať s `?levels=all`, rovno na level skočí `?levels=all&level=2`.
+- **Levely 2 a 3** sú zapnuté po schválení galérie (29. 11. 2026). Rovno na level skočí `?level=2` (s `&fresh=1` aj po dohratí dnešnej hry).
 - **Podobné stopy:** banka stôp má skupiny (labka, kopyto, vták, ruka, malé, iné). Ľahká otázka dáva distraktory z iných skupín (nikdy mačka so psom), ťažká z tej istej.
 - **Režim A** (otázky 1, 3, 5): stopa sa vytlačí krok za krokom zľava, potom sa ukáže veľká v medailóne. **Režim B** (2, 4): v medailóne zvieratko, dole tri stopy. Po správnej odpovedi zvieratko prebehne po lúčke a nechá za sebou stopy.
 - **Dinosaurus** je iba prekvapenie na 5. otázke (25 %), s dunením a trasením obrazovky; v bežnom výbere nie je.

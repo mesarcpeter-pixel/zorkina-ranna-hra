@@ -182,8 +182,8 @@ const PHRASE_FX = { OK_08: 'highfive', OK_13: 'applause', LEVEL_DONE_10: 'dance'
 // picker = funkcia výberu otázok v index.html, render = spôsob kreslenia kariet, scene = pozadie
 const LEVELS = [
   { id: 'animals', intro: 'L1_INTRO', done: 'L1_DONE', picker: 'animals', render: 'emoji', scene: 'zoo', count: 5, ready: true },
-  { id: 'tracks',  intro: 'L2_INTRO', done: 'L2_DONE', picker: 'tracks',  render: 'track', scene: 'tracks', count: 5, ready: false },
-  { id: 'tales',   intro: 'L3_INTRO', done: 'L3_DONE', picker: 'tales',   render: 'tale',  scene: 'book', count: 5, ready: false },
+  { id: 'tracks',  intro: 'L2_INTRO', done: 'L2_DONE', picker: 'tracks',  render: 'track', scene: 'tracks', count: 5, ready: true },
+  { id: 'tales',   intro: 'L3_INTRO', done: 'L3_DONE', picker: 'tales',   render: 'tale',  scene: 'book', count: 5, ready: true },
 ];
 
 // ---------------------------------------------------------------- Nastavenia (kapitola 13.5)
