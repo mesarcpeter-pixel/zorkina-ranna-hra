@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galéria kresieb</title>
+<style>
+  :root { --ink: #3b1f4a; --bg: #fdf7ff; --card: #fffaf0; --line: #e6d8f0; --acc: #a66bff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Trebuchet MS", Verdana, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 16px; border-bottom: 2px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  p { margin: 4px 0; font-size: 14px; max-width: 70ch; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  button { font: inherit; padding: 7px 12px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+  button.on { background: var(--acc); color: #fff; }
+  main { padding: 8px 16px 40px; }
+  h2 { font-size: 20px; margin: 22px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 3px solid var(--ink); border-radius: 18px; padding: 8px 8px 10px; text-align: center; }
+  .card canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 12px; }
+  .name { font-weight: bold; margin-top: 6px; }
+  .hint { font-size: 12.5px; color: #6c5a7a; margin-top: 3px; }
+  .lvl { display: inline-block; font-size: 11px; font-weight: bold; padding: 1px 7px; border-radius: 8px; background: #efe4fb; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Galéria kresieb – Fáza 2</h1>
+  <p>Stopy zvierat (Level 2) a rozprávkové postavy (Level 3) na schválenie. Postavy sú vlastný štýl, nie podoba z filmov. Pod každou je atribút, podľa ktorého ju Zorka spozná.</p>
+  <div class="bar">
+    <button id="anim" class="on">Animácia zapnutá</button>
+    <button data-g="sneh" class="on">Sneh</button><button data-g="blato">Blato</button><button data-g="piesok">Piesok</button>
+  </div>
+</header>
+<main>
+  <h2>Stopy (16)</h2>
+  <div class="grid" id="tracks"></div>
+  <h2>Rozprávkové postavy (20)</h2>
+  <div class="grid" id="tales"></div>
+</main>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script>
+const G = window.GAME_DATA, L = G.LINES;
+const names = Object.fromEntries(G.ANIMALS.map(a => [a.id, a.sk])); names.human = 'dieťatko (človek)';
+let ground = 'sneh', anim = true;
+const cells = [];
+function make(parent, kind, item) {
+  const d = document.createElement('div'); d.className = 'card';
+  const cv = document.createElement('canvas'); cv.width = cv.height = 400;
+  const n = document.createElement('div'); n.className = 'name';
+  const h = document.createElement('div'); h.className = 'hint';
+  const lv = document.createElement('span'); lv.className = 'lvl'; lv.textContent = 'ťažkosť ' + item.difficulty;
+  if (kind === 'track') { n.textContent = names[item.id] || item.id; h.textContent = item.draw; }
+  else { n.textContent = (L['W_' + item.id.toUpperCase()] || {}).t || item.id; h.textContent = item.look; }
+  d.append(cv, n, h, lv); parent.appendChild(d);
+  cells.push({ kind, id: item.id, ctx: cv.getContext('2d') });
+}
+G.TRACKS.forEach(t => make(document.getElementById('tracks'), 'track', t));
+G.TALES.forEach(t => make(document.getElementById('tales'), 'tale', t));
+const GBG = { sneh: ['#ffffff', '#e8f2ff'], blato: ['#c9a27a', '#a97e55'], piesok: ['#f3dcae', '#e6c88d'] };
+function draw(t) {
+  for (const c of cells) {
+    const x = c.ctx; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 400, 400);
+    if (c.kind === 'track') {
+      const g = x.createLinearGradient(0, 0, 0, 400); g.addColorStop(0, GBG[ground][0]); g.addColorStop(1, GBG[ground][1]);
+      x.fillStyle = g; x.fillRect(0, 0, 400, 400);
+      ART.track(x, c.id, 200, 200, 300, { ground });
+    } else {
+      x.fillStyle = '#ffe0ef'; x.fillRect(0, 0, 400, 400);
+      ART.tale(x, c.id, 200, 205, 340, anim ? t : 0);
+    }
+  }
+}
+let t0 = performance.now();
+function loop(now) { draw(anim ? (now - t0) / 1000 : 0); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+document.getElementById('anim').onclick = e => { anim = !anim; e.target.classList.toggle('on', anim); e.target.textContent = anim ? 'Animácia zapnutá' : 'Animácia vypnutá'; };
+document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { ground = b.dataset.g; document.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); });
+</script>
+</body>
+</html>

@@ -1,6 +1,13 @@
-// Zorkina ranná hra – obrázky. Emoji: Twemoji (c) Twitter/X a prispievatelia, CC BY 4.0,
-// https://github.com/jdecked/twemoji . Generuje tools/make_art.py.
-// Stopy a rozprávkové postavy (Fáza 2) budú kreslené funkcie v tomto súbore.
+// Zorkina ranná hra – obrázky.
+//  1. EMOJI_SVG: zvieratká a ikonky z Twemoji (c) Twitter/X a prispievatelia, CC BY 4.0,
+//     https://github.com/jdecked/twemoji . Blok generuje tools/make_art.py, needitovať ručne.
+//  2. ART.track(): stopy zvierat (SPEC 7.1) – zjednodušené, ale pravdivé v počte prstov a tvare.
+//  3. ART.tale(): rozprávkové postavy (SPEC 8.2) – vlastný štýl: plochý vektor, veľká hlava,
+//     hrubý tmavofialový obrys, 4 až 6 farieb, nič strašidelné. Žiadne filmové podoby.
+// Všetko sa kreslí do štvorca -100..100 (stred 0,0) a zmenší sa na požadovanú veľkosť.
+'use strict';
+
+// @@EMOJI-START
 window.EMOJI_SVG = {
 "unicorn": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 36 36\"><path fill=\"#C1CDD5\" d=\"M36 19.854C33.518 9.923 25.006 1.909 16.031 6.832c0 0-4.522-1.496-5.174-1.948-.635-.44-1.635-.904-.912.436.423.782.875 1.672 2.403 3.317C8 12.958 9.279 18.262 7.743 21.75c-1.304 2.962-2.577 4.733-1.31 6.976 1.317 2.33 4.729 3.462 7.018 1.06 1.244-1.307.471-1.937 3.132-4.202 2.723-.543 4.394-1.791 4.394-4.375 0 0 .795-.382 1.826 6.009.456 2.818-.157 5.632-.039 8.783H36V19.854z\"/><path fill=\"#60379A\" d=\"M31.906 6.062c.531 1.312.848 3.71.595 5.318-.15-3.923-3.188-6.581-4.376-7.193-2.202-1.137-4.372-.979-6.799-.772.111.168.403.814.32 1.547-.479-.875-1.604-1.42-2.333-1.271-1.36.277-2.561.677-3.475 1.156-.504.102-1.249.413-2.372 1.101-1.911 1.171-4.175 4.338-6.737 3.511 1.042 2.5 3.631 1.845 3.631 1.845 1.207-1.95 4.067-3.779 6.168-4.452 7.619-1.745 12.614 3.439 15.431 9.398.768 1.625 2.611 7.132 4.041 10.292V10.956c-.749-1.038-1.281-3.018-4.094-4.894z\"/><path fill=\"#C1CDD5\" d=\"M13.789 3.662c.573.788 3.236.794 4.596 3.82 1.359 3.026-1.943 2.63-3.14 1.23-1.334-1.561-1.931-2.863-2.165-3.992-.124-.596-.451-2.649.709-1.058z\"/><path fill=\"#758795\" d=\"M14.209 4.962c.956.573 2.164 1.515 2.517 2.596.351 1.081-.707.891-1.349-.042-.641-.934-.94-1.975-1.285-2.263-.346-.289.117-.291.117-.291z\"/><circle fill=\"#292F33\" cx=\"15.255\" cy=\"14.565\" r=\".946\"/><path fill=\"#53626C\" d=\"M8.63 26.877c.119.658-.181 1.263-.67 1.351-.49.089-.984-.372-1.104-1.03-.119-.659.182-1.265.671-1.354.49-.088.984.373 1.103 1.033z\"/><path fill=\"#EE7C0E\" d=\"M13.844 8.124l.003-.002-.005-.007-.016-.014c-.008-.007-.011-.019-.019-.025-.009-.007-.021-.011-.031-.018C12.621 7.078.933-.495.219.219-.51.948 10.443 9.742 11.149 10.28l.011.006.541.439c.008.007.01.018.018.024.013.01.028.015.042.024l.047.038-.009-.016c.565.361 1.427.114 1.979-.592.559-.715.577-1.625.066-2.079z\"/><path fill=\"#C43512\" d=\"M4.677 2.25l.009-.025c-.301-.174-.594-.341-.878-.5-.016.038-.022.069-.041.11-.112.243-.256.484-.429.716-.166.224-.349.424-.541.595-.02.018-.036.026-.056.043.238.22.489.446.745.676.234-.21.456-.449.654-.717.214-.287.395-.589.537-.898zm2.275 2.945c.306-.41.521-.822.66-1.212-.292-.181-.584-.36-.876-.538-.076.298-.247.699-.586 1.152-.31.417-.613.681-.864.845.259.223.52.445.779.665.314-.244.619-.552.887-.912zM9.87 7.32c.365-.49.609-.983.734-1.437l-.906-.586c-.023.296-.172.81-.631 1.425-.412.554-.821.847-1.1.978l.814.671c.381-.256.761-.611 1.089-1.051z\"/></svg>",
 "cat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 36 36\"><path fill=\"#FFCC4D\" d=\"M32.348 13.999s3.445-8.812 1.651-11.998c-.604-1.073-8 1.998-10.723 5.442 0 0-2.586-.86-5.276-.86s-5.276.86-5.276.86C10.001 3.999 2.605.928 2.001 2.001.207 5.187 3.652 13.999 3.652 13.999c-.897 1.722-1.233 4.345-1.555 7.16-.354 3.086.35 5.546.658 6.089.35.617 2.123 2.605 4.484 4.306 3.587 2.583 8.967 3.445 10.761 3.445s7.174-.861 10.761-3.445c2.361-1.701 4.134-3.689 4.484-4.306.308-.543 1.012-3.003.659-6.089-.324-2.814-.659-5.438-1.556-7.16z\"/><path fill=\"#F18F26\" d=\"M2.359 2.971c.2-.599 5.348 2.173 6.518 5.404 0 0-3.808 2.624-4.528 4.624 0 0-2.99-7.028-1.99-10.028z\"/><path fill=\"#FFCC4D\" d=\"M5.98 7.261c0-1.414 5.457 2.733 4.457 3.733s-1.255.72-2.255 1.72S5.98 8.261 5.98 7.261z\"/><path fill=\"#F18F26\" d=\"M33.641 2.971c-.2-.599-5.348 2.173-6.518 5.404 0 0 3.808 2.624 4.528 4.624 0 0 2.99-7.028 1.99-10.028z\"/><path fill=\"#FFCC4D\" d=\"M30.02 7.261c0-1.414-5.457 2.733-4.457 3.733s1.255.72 2.255 1.72 2.202-4.453 2.202-5.453z\"/><path fill=\"#292F33\" d=\"M14.001 20.001c0 1.105-.896 1.999-2 1.999s-2-.894-2-1.999c0-1.104.896-1.999 2-1.999s2 .896 2 1.999zm11.998 0c0 1.105-.896 1.999-2 1.999-1.105 0-2-.894-2-1.999 0-1.104.895-1.999 2-1.999s2 .896 2 1.999z\"/><path fill=\"#FEE7B8\" d=\"M2.201 30.458c-.148 0-.294-.065-.393-.19-.171-.217-.134-.531.083-.702.162-.127 4.02-3.12 10.648-2.605.275.021.481.261.46.536-.021.275-.257.501-.537.46-6.233-.474-9.915 2.366-9.951 2.395-.093.07-.202.106-.31.106zm8.868-4.663c-.049 0-.1-.007-.149-.022-4.79-1.497-8.737-.347-8.777-.336-.265.081-.543-.07-.623-.335-.079-.265.071-.543.335-.622.173-.052 4.286-1.247 9.362.338.264.083.411.363.328.627-.066.213-.263.35-.476.35zm22.73 4.663c.148 0 .294-.065.393-.19.171-.217.134-.531-.083-.702-.162-.127-4.02-3.12-10.648-2.605-.275.021-.481.261-.46.536.022.275.257.501.537.46 6.233-.474 9.915 2.366 9.951 2.395.093.07.202.106.31.106zm-8.868-4.663c.049 0 .1-.007.149-.022 4.79-1.497 8.737-.347 8.777-.336.265.081.543-.07.623-.335.079-.265-.071-.543-.335-.622-.173-.052-4.286-1.247-9.362.338-.264.083-.411.363-.328.627.066.213.263.35.476.35z\"/><path fill=\"#67757F\" d=\"M24.736 30.898c-.097-.258-.384-.392-.643-.294-.552.206-1.076.311-1.559.311-1.152 0-1.561-.306-2.033-.659-.451-.338-.956-.715-1.99-.803v-2.339c0-.276-.224-.5-.5-.5s-.5.224-.5.5v2.373c-.81.115-1.346.439-1.816.743-.568.367-1.059.685-2.083.685-.482 0-1.006-.104-1.558-.311-.258-.095-.547.035-.643.294-.097.259.035.547.293.644.664.247 1.306.373 1.907.373 1.319 0 2.014-.449 2.627-.845.524-.339.98-.631 1.848-.635.992.008 1.358.278 1.815.621.538.403 1.147.859 2.633.859.601 0 1.244-.126 1.908-.373.259-.097.391-.385.294-.644z\"/><path fill=\"#E75A70\" d=\"M19.4 24.807h-2.8c-.64 0-1.163.523-1.163 1.163 0 .639.523 1.163 1.163 1.163h.237v.345c0 .639.523 1.163 1.163 1.163s1.163-.523 1.163-1.163v-.345h.237c.639 0 1.163-.523 1.163-1.163s-.524-1.163-1.163-1.163z\"/><path fill=\"#F18F26\" d=\"M18.022 17.154c-.276 0-.5-.224-.5-.5V8.37c0-.276.224-.5.5-.5s.5.224.5.5v8.284c0 .277-.223.5-.5.5zM21 15.572c-.276 0-.5-.224-.5-.5 0-2.882 1.232-5.21 1.285-5.308.13-.244.435-.334.677-.204.243.13.334.433.204.677-.012.021-1.166 2.213-1.166 4.835 0 .276-.224.5-.5.5zm-6 0c-.276 0-.5-.224-.5-.5 0-2.623-1.155-4.814-1.167-4.835-.13-.244-.038-.546.205-.677.242-.131.545-.039.676.204.053.098 1.285 2.426 1.285 5.308.001.276-.223.5-.499.5z\"/></svg>",
@@ -63,3 +70,483 @@ window.EMOJI_SVG = {
 "ui_moon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 36 36\"><path fill=\"#FFD983\" d=\"M30.312.776C32 19 20 32 .776 30.312c8.199 7.717 21.091 7.588 29.107-.429C37.9 21.867 38.03 8.975 30.312.776z\"/><path d=\"M30.705 15.915c-.453.454-.453 1.189 0 1.644.454.453 1.189.453 1.643 0 .454-.455.455-1.19 0-1.644-.453-.454-1.189-.454-1.643 0zm-16.022 14.38c-.682.681-.682 1.783 0 2.465.68.682 1.784.682 2.464 0 .681-.682.681-1.784 0-2.465-.68-.682-1.784-.682-2.464 0zm13.968-2.147c-1.135 1.135-2.974 1.135-4.108 0-1.135-1.135-1.135-2.975 0-4.107 1.135-1.136 2.974-1.136 4.108 0 1.135 1.133 1.135 2.973 0 4.107z\" fill=\"#FFCC4D\"/></svg>",
 "ui_sun": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 36 36\"><path fill=\"#F4900C\" d=\"M18 35.8c-.39 0-.745-.218-.921-.565l-1.8-3.554-3.024 2.596c-.191.161-.43.247-.672.247-.133 0-.267-.025-.394-.078-.359-.148-.606-.487-.634-.873l-.304-3.976-3.788 1.241c-.105.034-.213.051-.321.051-.27 0-.532-.106-.73-.303-.274-.273-.371-.681-.25-1.051l1.24-3.788-3.972-.301c-.387-.031-.726-.275-.875-.634-.148-.361-.083-.772.17-1.067l2.594-3.024-3.554-1.8C.418 18.745.2 18.388.2 18s.218-.745.565-.921l3.554-1.8-2.594-3.024c-.252-.295-.318-.708-.17-1.066.149-.359.487-.606.875-.634l3.972-.304-1.24-3.788c-.121-.37-.024-.775.25-1.051.198-.196.46-.301.73-.301.108 0 .216.017.321.051l3.788 1.24.304-3.972c.029-.388.275-.726.634-.875.127-.052.261-.078.394-.078.242 0 .481.084.672.248l3.024 2.594 1.8-3.554C17.255.418 17.61.2 18 .2c.388 0 .745.218.92.565l1.802 3.554 3.024-2.594c.19-.164.431-.248.671-.248.135 0 .268.026.396.078.358.149.603.487.634.875l.303 3.972 3.785-1.24c.105-.035.215-.051.321-.051.27 0 .534.105.729.301.276.276.373.682.252 1.051l-1.241 3.788 3.976.304c.386.029.725.275.873.634.148.358.084.771-.169 1.066l-2.596 3.024 3.554 1.8c.348.177.566.533.566.921s-.218.744-.565.921l-3.554 1.8 2.596 3.024c.253.295.317.706.169 1.067-.148.358-.487.603-.876.634l-3.973.301 1.241 3.788c.121.371.024.777-.252 1.051-.195.197-.46.303-.729.303-.106 0-.216-.017-.321-.051l-3.785-1.241-.303 3.973c-.031.389-.275.728-.634.876-.129.053-.262.078-.396.078-.24 0-.48-.086-.671-.247l-3.024-2.596-1.802 3.554c-.176.347-.533.565-.921.565z\"/><path fill=\"#FFCC4D\" d=\"M31 18c0 7.179-5.821 13-13 13S5 25.18 5 18 10.821 5 18 5s13 5.821 13 13\"/><path d=\"M18 23.471c-6.222 0-8-2.328-8-1.228 0 1.102 3.556 3.98 8 3.98s8-2.879 8-3.98c0-1.1-1.777 1.228-8 1.228m8-8.804c0 1.473-1.194 2.667-2.667 2.667-1.472 0-2.666-1.194-2.666-2.667S21.861 12 23.333 12C24.806 12 26 13.193 26 14.667m-10.667 0c0 1.473-1.195 2.667-2.667 2.667-1.472 0-2.667-1.194-2.667-2.667S11.195 12 12.667 12c1.472 0 2.666 1.193 2.666 2.667\" fill=\"#F4900C\"/></svg>"
 };
+// @@EMOJI-END
+
+window.ART = (function () {
+const O = '#3b1f4a';
+let c = null, LW = 4;
+
+// ---------------------------------------------------------------- pomocníci
+function begin(ctx, x, y, size, rot) {
+  c = ctx; c.save(); c.translate(x, y); if (rot) c.rotate(rot);
+  const k = size / 200; c.scale(k, k);
+  LW = Math.max(1.6, 4 * Math.min(1, size / 150)) / k;
+  c.lineJoin = 'round'; c.lineCap = 'round';
+}
+function end() { c.restore(); }
+function fs(fill, lw = 1, stroke = O) {
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (lw) { c.lineWidth = LW * lw; c.strokeStyle = stroke; c.stroke(); }
+}
+function circ(x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); }
+function ell(x, y, rx, ry, rot = 0) { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); }
+function poly(pts, close = true) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (close) c.closePath(); }
+function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function line(pts, w = 1, col = O) { poly(pts, false); c.lineWidth = LW * w; c.strokeStyle = col; c.stroke(); }
+function curve(x1, y1, cx, cy, x2, y2, w = 1, col = O) { c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(cx, cy, x2, y2); c.lineWidth = LW * w; c.strokeStyle = col; c.stroke(); }
+
+// tvár: oči, líčka, úsmev (opts.closed = spí, opts.wink)
+function face(x, y, r, o = {}) {
+  const ex = r * 0.36, ey = -r * 0.08;
+  if (o.closed) {
+    for (const s of [-1, 1]) curve(x + s * ex - r * 0.14, y + ey, x + s * ex, y + ey + r * 0.12, x + s * ex + r * 0.14, y + ey, 0.8);
+  } else {
+    for (const s of [-1, 1]) {
+      ell(x + s * ex, y + ey, r * 0.1, r * 0.14); fs(O, 0);
+      circ(x + s * ex + r * 0.03, y + ey - r * 0.05, r * 0.04); fs('#fff', 0);
+    }
+  }
+  for (const s of [-1, 1]) { circ(x + s * r * 0.58, y + r * 0.22, r * 0.13); fs('rgba(255,110,150,0.45)', 0); }
+  if (o.open) { ell(x, y + r * 0.38, r * 0.14, r * 0.12); fs('#c23b6b', 0.6); }
+  else curve(x - r * 0.22, y + r * 0.3, x, y + r * 0.48, x + r * 0.22, y + r * 0.3, 0.8);
+}
+function crown(x, y, w, col = '#ffd23f', h = w * 0.55) {
+  poly([[x - w / 2, y], [x - w / 2, y - h], [x - w / 4, y - h * 0.45], [x, y - h], [x + w / 4, y - h * 0.45], [x + w / 2, y - h], [x + w / 2, y]]); fs(col, 0.8);
+  circ(x, y - h * 0.25, w * 0.07); fs('#ff4d6d', 0);
+}
+function flake(x, y, r, col = '#bfe6ff') {
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+    line([[x, y], [x + dx, y + dy]], 0.55, col);
+    line([[x + dx * 0.6 + dy * 0.2, y + dy * 0.6 - dx * 0.2], [x + dx * 0.6, y + dy * 0.6], [x + dx * 0.6 - dy * 0.2, y + dy * 0.6 + dx * 0.2]], 0.45, col);
+  }
+}
+function rose(x, y, r) { circ(x, y, r); fs('#e8436a', 0.6); curve(x - r * 0.5, y, x, y - r * 0.6, x + r * 0.5, y, 0.4, '#9b1d3a'); }
+function strawberry(x, y, r) {
+  poly([[x - r, y - r * 0.4], [x + r, y - r * 0.4], [x, y + r * 1.1]]); c.closePath(); fs('#e53935', 0.6);
+  poly([[x - r * 0.7, y - r * 0.45], [x, y - r * 0.9], [x + r * 0.7, y - r * 0.45]]); fs('#43a047', 0);
+  c.fillStyle = '#ffe082'; for (const [dx, dy] of [[-0.4, 0], [0.3, 0.05], [0, 0.4], [-0.1, -0.15]]) { circ(x + dx * r, y + dy * r, r * 0.08); c.fill(); }
+}
+// jednoduchý človiečik s veľkou hlavou; vracia y hlavy
+function body(o) {
+  const skin = o.skin || '#ffd9b8', cx = o.x || 0, top = o.top != null ? o.top : 0, h = o.h || 80, w = o.w || 34;
+  // nohy
+  if (o.legs !== false) for (const s of [-1, 1]) { rr(cx + s * 12 - 7, top + h - 14, 14, 26, 6); fs(o.legCol || skin); ell(cx + s * 13, top + h + 12, 11, 7); fs(o.shoe || '#5b3a1e'); }
+  // šaty / telo (lichobežník)
+  poly([[cx - w * 0.55, top], [cx + w * 0.55, top], [cx + w, top + h], [cx - w, top + h]]); fs(o.dress || '#8fd3ff');
+  // ruky
+  for (const s of [-1, 1]) {
+    if (o.arms && o.arms[s === -1 ? 0 : 1] === false) continue;
+    const ax = cx + s * w * 0.55, ay = top + 10, hx = o.hands ? o.hands[s === -1 ? 0 : 1][0] : cx + s * (w + 14), hy = o.hands ? o.hands[s === -1 ? 0 : 1][1] : top + 46;
+    line([[ax, ay], [hx, hy]], 3.2, O); line([[ax, ay], [hx, hy]], 2.2, o.sleeve || o.dress || '#8fd3ff');
+    circ(hx, hy, 8); fs(skin, 0.8);
+  }
+}
+function head(x, y, r, o = {}) { circ(x, y, r); fs(o.skin || '#ffd9b8'); if (o.face !== false) face(x, y + r * 0.08, r, o); }
+
+// ---------------------------------------------------------------- 7.1 STOPY
+// Každá funkcia kreslí jednu "jednotku" stopy (jednu labku, pár kopýtok…), špičkou hore.
+const TRACKS = {
+  cat() { // okrúhly vankúšik + 4 okrúhle prsty, bez pazúrikov
+    c.beginPath(); c.moveTo(-34, 40); c.quadraticCurveTo(-40, 0, 0, -4); c.quadraticCurveTo(40, 0, 34, 40);
+    c.quadraticCurveTo(18, 56, 0, 46); c.quadraticCurveTo(-18, 56, -34, 40); c.fill();
+    for (const [x, y] of [[-42, -26], [-15, -50], [15, -50], [42, -26]]) { ell(x, y, 13, 16); c.fill(); }
+  },
+  dog() { // oválny vankúšik + 4 prsty, pred každým pazúrik
+    ell(0, 30, 34, 28); c.fill();
+    for (const [x, y, a] of [[-40, -18, -0.5], [-14, -46, -0.15], [14, -46, 0.15], [40, -18, 0.5]]) {
+      ell(x, y, 13, 18, a); c.fill();
+      ell(x + Math.sin(a) * 30, y - Math.cos(a) * 30, 4, 8, a); c.fill();
+    }
+  },
+  duck() { // trojuholník, 3 prsty dopredu a blana medzi nimi
+    c.save(); c.globalAlpha *= 0.55;
+    c.beginPath(); c.moveTo(0, 60); c.quadraticCurveTo(-50, -20, -62, -55); c.quadraticCurveTo(-30, -38, 0, -72); c.quadraticCurveTo(30, -38, 62, -55); c.quadraticCurveTo(50, -20, 0, 60); c.fill();
+    c.restore();
+    for (const a of [-0.75, 0, 0.75]) line([[0, 60], [Math.sin(a) * 88, 60 - Math.cos(a) * 124]], 4.2, c.fillStyle);
+  },
+  hen() { // 3 tenké čiary dopredu + 1 krátka dozadu, šípka
+    for (const a of [-0.55, 0, 0.55]) line([[0, 20], [Math.sin(a) * 78, 20 - Math.cos(a) * 78]], 3, c.fillStyle);
+    line([[0, 20], [0, 62]], 3, c.fillStyle);
+  },
+  human() { // bosá noha: chodidlo + 5 prstov, palec najväčší
+    c.beginPath(); c.moveTo(-14, 80); c.bezierCurveTo(-40, 70, -36, 20, -30, -10); c.bezierCurveTo(-26, -40, 30, -44, 30, -8);
+    c.bezierCurveTo(30, 20, 10, 30, 14, 52); c.bezierCurveTo(18, 78, 6, 88, -14, 80); c.fill();
+    for (const [x, y, r] of [[-18, -60, 13], [6, -64, 9], [22, -56, 8], [34, -44, 7], [42, -28, 6]]) { circ(x, y, r); c.fill(); }
+  },
+  bear() { // veľká široká labka + 5 prstov s dlhými pazúrmi
+    c.beginPath(); c.moveTo(-58, 18); c.quadraticCurveTo(-50, -14, 0, -16); c.quadraticCurveTo(50, -14, 58, 18); c.quadraticCurveTo(50, 62, 0, 60); c.quadraticCurveTo(-50, 62, -58, 18); c.fill();
+    [[-62, -40], [-32, -58], [0, -64], [32, -58], [62, -40]].forEach(([x, y], i) => {
+      ell(x, y, 13, 14); c.fill();
+      const a = (i - 2) * 0.28; line([[x + Math.sin(a) * 10, y - 12], [x + Math.sin(a) * 26, y - 36]], 2.4, c.fillStyle);
+    });
+  },
+  horse() { // písmeno U, podkova
+    c.beginPath(); c.arc(0, -6, 52, Math.PI * 0.95, Math.PI * 2.05); c.lineTo(52, 60); c.lineTo(30, 60); c.lineTo(30, -6);
+    c.arc(0, -6, 30, 0, Math.PI, true); c.lineTo(-30, 60); c.lineTo(-52, 60); c.closePath(); c.fill();
+  },
+  cow() { // dve polky srdca (rozdvojené kopyto), široké a okrúhle
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(s * 6, 58); c.quadraticCurveTo(s * 50, 50, s * 50, 0); c.quadraticCurveTo(s * 48, -54, s * 8, -48); c.quadraticCurveTo(s * 2, 0, s * 6, 58); c.fill();
+    }
+  },
+  deer() { // dve úzke špicaté kvapky, srdiečko hore nohami
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(s * 5, -70); c.quadraticCurveTo(s * 34, -10, s * 30, 40); c.quadraticCurveTo(s * 20, 64, s * 5, 50); c.quadraticCurveTo(s * 2, 0, s * 5, -70); c.fill();
+    }
+  },
+  rabbit() { // 2 dlhé ovály vpredu vedľa seba, 2 malé krúžky za nimi pod sebou
+    ell(-24, -36, 15, 42, -0.08); c.fill(); ell(24, -36, 15, 42, 0.08); c.fill();
+    circ(0, 34, 13); c.fill(); circ(0, 70, 13); c.fill();
+  },
+  snake() { // dlhá vlnovka
+    c.beginPath(); for (let i = 0; i <= 40; i++) { const y = 80 - i * 4, x = Math.sin(i / 40 * Math.PI * 3) * 36; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.lineWidth = 16; c.strokeStyle = c.fillStyle; c.stroke();
+  },
+  elephant() { // veľký kruh so 4 malými nechtíkmi na okraji
+    ell(0, 14, 66, 60); c.fill();
+    for (const a of [-0.75, -0.25, 0.25, 0.75]) { ell(Math.sin(a) * 74, 14 - Math.cos(a) * 68, 13, 9, a); c.fill(); }
+    c.save(); c.globalAlpha *= 0.25; c.fillStyle = '#fff'; for (const [x, y] of [[-20, 0], [18, 26], [-6, 40], [26, -14]]) { ell(x, y, 16, 3, 0.4); c.fill(); } c.restore();
+  },
+  mouse() { // drobné hviezdičky v pároch + čiara chvosta
+    const star = (x, y) => { for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.55; line([[x, y], [x + Math.cos(a) * 20, y + Math.sin(a) * 20]], 2, c.fillStyle); } circ(x, y + 4, 8); c.fill(); };
+    for (const y of [-52, 8, 68]) { star(-30, y); star(30, y - 12); }
+    c.beginPath(); c.moveTo(2, 96); c.bezierCurveTo(-12, 40, 14, -10, -2, -96); c.lineWidth = LW * 1.1; c.strokeStyle = c.fillStyle; c.stroke();
+  },
+  fox() { // ovál ako psia, ale užšia; stopy v jednej rovnej rade
+    for (const y of [-42, 42]) {
+      ell(0, y + 14, 16, 15); c.fill();
+      for (const [x, dy] of [[-17, -8], [-6, -22], [6, -22], [17, -8]]) { ell(x, y + dy, 6, 9); c.fill(); }
+    }
+  },
+  hedgehog() { // maličká labka s 5 tenkými prstami ako ruka
+    ell(0, 24, 22, 22); c.fill();
+    for (let i = 0; i < 5; i++) { const a = -1.1 + i * 0.55; line([[Math.sin(a) * 16, 14 - Math.cos(a) * 10], [Math.sin(a) * 50, 14 - Math.cos(a) * 52]], 2.6, c.fillStyle); }
+  },
+  dinosaur() { // obrovská stopa s 3 hrubými prstami a pazúrmi
+    ell(0, 44, 40, 34); c.fill();
+    for (const a of [-0.6, 0, 0.6]) {
+      c.save(); c.translate(0, 40); c.rotate(a);
+      rr(-17, -98, 34, 90, 17); c.fill();
+      poly([[-12, -94], [0, -122], [12, -94]]); c.fill();
+      c.restore();
+    }
+  },
+};
+// farba odtlačku podľa podkladu
+const GROUND = { sneh: '#7c8fb3', blato: '#5b3a1e', piesok: '#a8763e' };
+function track(ctx, id, x, y, size, opts = {}) {
+  const f = TRACKS[id]; if (!f) return;
+  begin(ctx, x, y, size, opts.rot || 0);
+  c.globalAlpha *= opts.alpha != null ? opts.alpha : 1;
+  c.fillStyle = opts.color || GROUND[opts.ground] || GROUND.sneh;
+  f();
+  end();
+}
+
+// ---------------------------------------------------------------- 8.2 ROZPRÁVKOVÉ POSTAVY
+const SKIN = '#ffd9b8';
+const TALES = {
+  cervena_ciapocka(t) { // dievčatko s veľkou červenou čiapočkou a košíkom
+    poly([[0, -92], [-60, -40], [-58, 88], [58, 88], [60, -40]]); c.closePath();
+    c.beginPath(); c.arc(0, -36, 56, Math.PI, 0); c.lineTo(58, 88); c.lineTo(-58, 88); c.closePath(); fs('#e53935');
+    body({ top: 8, h: 74, w: 26, dress: '#ffffff', sleeve: '#e53935', legs: false, hands: [[-30, 50], [44, 34 + Math.sin(t * 3) * 3]] });
+    line([[-10, 20], [10, 20]], 0.6, '#e53935');
+    head(0, -32, 36);
+    curve(-30, -50, 0, -68, 30, -50, 3, '#8d5a2b'); // ofina
+    c.beginPath(); c.arc(0, -36, 44, Math.PI * 1.05, Math.PI * 1.95); c.lineWidth = LW * 3.4; c.strokeStyle = '#c62828'; c.stroke();
+    // košík
+    c.beginPath(); c.arc(52, 30, 20, Math.PI * 1.1, Math.PI * 1.9); c.lineWidth = LW * 1.3; c.strokeStyle = O; c.stroke();
+    c.beginPath(); c.moveTo(30, 32); c.lineTo(74, 32); c.lineTo(66, 58); c.lineTo(38, 58); c.closePath(); fs('#c98a4b');
+    line([[34, 44], [70, 44]], 0.5, '#8d5a2b');
+    poly([[36, 32], [52, 22], [68, 32]]); fs('#fff', 0.6); c.fillStyle = '#e53935'; for (const x of [44, 52, 60]) { circ(x, 28, 2.5); c.fill(); }
+  },
+  vlk(t) { // sivý vlk s veľkými ušami a babkiným čepcom
+    ell(-58, 62, 30, 12, -0.5); fs('#9e9e9e'); // chvost
+    ell(0, 52, 44, 42); fs('#a7a7a7');
+    ell(0, 60, 24, 26); fs('#e0e0e0', 0);
+    for (const s of [-1, 1]) { ell(s * 24, 90, 15, 8); fs('#8a8a8a'); }
+    // uši (cez dierky v čepci)
+    for (const s of [-1, 1]) { poly([[s * 18, -58], [s * 44, -102], [s * 48, -48]]); fs('#9e9e9e'); poly([[s * 25, -60], [s * 42, -90], [s * 44, -56]]); fs('#f3b6c8', 0); }
+    circ(0, -28, 44); fs('#a7a7a7');
+    // čepiec
+    c.beginPath(); c.arc(0, -34, 48, Math.PI * 1.08, Math.PI * 1.92); c.lineTo(36, -46); c.quadraticCurveTo(0, -66, -36, -46); c.closePath(); fs('#ffffff');
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + i * 0.1); circ(Math.cos(a) * 48, -34 + Math.sin(a) * 48, 7); fs('#ffffff', 0.6); }
+    c.fillStyle = '#ff9ec4'; for (const [x, y] of [[-14, -66], [8, -72], [24, -60]]) { circ(x, y, 3); c.fill(); }
+    // papuľa
+    ell(0, -8, 24, 18); fs('#e0e0e0');
+    ell(0, -20, 9, 6); fs(O, 0);
+    curve(-10, -2, 0, 6, 10, -2, 0.8);
+    for (const s of [-1, 1]) { ell(s * 18, -38, 6, 8); fs(O, 0); circ(s * 18 + 2, -41, 2.2); fs('#fff', 0); }
+    // mašľa pod bradou
+    poly([[0, 12], [-20, 2], [-20, 22]]); fs('#ff7eb6', 0.7); poly([[0, 12], [20, 2], [20, 22]]); fs('#ff7eb6', 0.7); circ(0, 12, 5); fs('#ff7eb6', 0.7);
+  },
+  tri_prasiatka(t) { // tri prasiatka: slama, drevo, tehla
+    [[-62, 'slama'], [0, 'drevo'], [62, 'tehla']].forEach(([x, what], i) => {
+      const b = Math.sin(t * 4 + i) * 2;
+      ell(x, 52 + b, 26, 30); fs('#ffb3c7');
+      for (const s of [-1, 1]) { rr(x + s * 12 - 5, 74 + b, 10, 16, 4); fs('#ff9eb8'); }
+      for (const s of [-1, 1]) { poly([[x + s * 8, -2 + b], [x + s * 24, -18 + b], [x + s * 22, 6 + b]]); fs('#ff9eb8'); }
+      circ(x, 12 + b, 26); fs('#ffb3c7');
+      ell(x, 20 + b, 11, 8); fs('#ff8fae', 0.7); c.fillStyle = O; circ(x - 4, 20 + b, 2); c.fill(); circ(x + 4, 20 + b, 2); c.fill();
+      for (const s of [-1, 1]) { circ(x + s * 10, 6 + b, 3); fs(O, 0); }
+      if (what === 'slama') { for (let k = -3; k <= 3; k++) line([[x - 10 + k * 3, 40], [x - 18 + k * 6, 76]], 0.9, '#e0a800'); line([[x - 22, 56], [x - 2, 56]], 1.2, '#c98a4b'); }
+      if (what === 'drevo') { rr(x - 30, 46, 60, 16, 4); fs('#b0743c'); line([[x - 20, 54], [x + 20, 54]], 0.5, '#7a4a1e'); }
+      if (what === 'tehla') { rr(x - 20, 44, 40, 22, 3); fs('#d0573c'); line([[x - 20, 55], [x + 20, 55]], 0.5, '#fff3e0'); line([[x, 44], [x, 55]], 0.5, '#fff3e0'); }
+    });
+  },
+  jezibaba(t) { // stará babka so šatkou, veľkým nosom a metlou (smiešna, nie strašidelná)
+    // metla
+    c.save(); c.rotate(0.35 + Math.sin(t * 2) * 0.05);
+    line([[60, -60], [60, 80]], 2.2, '#8d5a2b');
+    poly([[48, 70], [72, 70], [84, 104], [36, 104]]); fs('#e8b84a');
+    c.restore();
+    body({ top: 10, h: 76, w: 36, dress: '#5d8f5a', sleeve: '#5d8f5a', hands: [[-40, 48], [52, 16]] });
+    poly([[-20, 30], [20, 30], [26, 84], [-26, 84]]); fs('#f3e5c0', 0.8); // zástera
+    head(0, -30, 36, { open: false });
+    // šatka
+    c.beginPath(); c.arc(0, -34, 42, Math.PI * 0.95, Math.PI * 2.05); c.quadraticCurveTo(30, -60, 0, -64); c.quadraticCurveTo(-30, -60, -42, -30); c.closePath(); fs('#8e44d6');
+    c.fillStyle = '#fff'; for (const [x, y] of [[-24, -58], [0, -70], [24, -58], [-30, -40], [30, -40], [-10, -56], [12, -54]]) { circ(x, y, 3); c.fill(); }
+    poly([[-12, 2], [-28, 16], [-14, 18]]); fs('#8e44d6', 0.7); poly([[12, 2], [28, 16], [14, 18]]); fs('#8e44d6', 0.7);
+    ell(0, -18, 11, 14); fs('#f4a988'); // veľký nos
+    c.fillStyle = '#fff'; rr(-4, -4, 6, 7, 2); c.fill(); // jeden zub
+  },
+  zlata_rybka(t) { // zlatá rybka s maličkou korunkou
+    c.save(); c.translate(0, Math.sin(t * 2.5) * 4);
+    poly([[50, 10], [92, -24], [86, 10], [92, 44]]); fs('#ff9f1c'); // chvost
+    poly([[-10, -30], [20, -58], [30, -28]]); fs('#ff9f1c'); // plutva
+    ell(0, 10, 62, 42); fs('#ffc83d');
+    for (const x of [10, 26, 42]) curve(x, -14, x - 10, 10, x, 34, 0.6, '#e0a800');
+    poly([[0, 30], [14, 56], [26, 34]]); fs('#ff9f1c', 0.8);
+    circ(-34, 0, 11); fs('#fff', 0.8); circ(-36, 0, 6); fs(O, 0); circ(-34, -3, 2); fs('#fff', 0);
+    curve(-56, 18, -48, 26, -40, 20, 0.8);
+    crown(-18, -28, 30);
+    c.restore();
+    c.save(); c.globalAlpha = 0.8; for (const [x, y, r] of [[-70, -40, 7], [-80, -62, 5], [-66, -80, 4]]) { circ(x, y + Math.sin(t * 2 + x) * 3, r); fs('#bfe6ff', 0.6); } c.restore();
+  },
+  drak(t) { // zelený drak so siedmimi malými smiešnymi hlavami
+    for (const s of [-1, 1]) { poly([[s * 30, 20], [s * 88, -14], [s * 76, 24], [s * 90, 46], [s * 40, 50]]); fs('#9ccc65'); }
+    ell(0, 54, 54, 40); fs('#66bb6a');
+    ell(0, 62, 32, 26); fs('#c5e1a5', 0);
+    for (const s of [-1, 1]) { ell(s * 30, 92, 16, 9); fs('#4caf50'); }
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.36, L = 66 + (i % 2) * 8;
+      const hx = Math.cos(a) * L, hy = 20 + Math.sin(a) * L + Math.sin(t * 4 + i) * 3;
+      line([[Math.cos(a) * 20, 30], [hx, hy]], 4.2, O); line([[Math.cos(a) * 20, 30], [hx, hy]], 3.2, '#66bb6a');
+    }
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.36, L = 66 + (i % 2) * 8;
+      const hx = Math.cos(a) * L, hy = 20 + Math.sin(a) * L + Math.sin(t * 4 + i) * 3;
+      poly([[hx - 6, hy - 10], [hx - 3, hy - 20], [hx, hy - 10]]); fs('#ffd23f', 0.5);
+      circ(hx, hy, 13); fs('#81c784', 0.8);
+      c.fillStyle = O; circ(hx - 5, hy - 2, 2.4); c.fill(); circ(hx + 5, hy - 2, 2.4); c.fill();
+      if (i % 3 === 1) { ell(hx, hy + 6, 4, 3); fs('#c23b6b', 0); } else curve(hx - 5, hy + 4, hx, hy + 9, hx + 5, hy + 4, 0.5);
+    }
+  },
+  popoluska(t) { // dievča v záplatách s metlou, pri nohe sklenená črievička
+    line([[-58, -30], [-46, 84]], 2, '#8d5a2b');
+    poly([[-56, 76], [-36, 74], [-30, 100], [-58, 100]]); fs('#d7b46a');
+    body({ top: 6, h: 78, w: 34, dress: '#a1887f', sleeve: '#a1887f', hands: [[-52, 20], [-48, 50]] });
+    rr(-18, 26, 14, 14, 2); fs('#7986cb', 0.6); rr(8, 50, 16, 13, 2); fs('#81c784', 0.6); rr(-24, 62, 12, 12, 2); fs('#ffb74d', 0.6);
+    head(0, -30, 36);
+    c.beginPath(); c.arc(0, -36, 38, Math.PI * 1.05, Math.PI * 1.95); c.lineTo(30, -36); c.quadraticCurveTo(0, -60, -30, -36); c.closePath(); fs('#8d5a2b');
+    circ(0, -74, 14); fs('#8d5a2b'); // drdol
+    // sklenená črievička
+    c.save(); c.globalAlpha = 0.85;
+    c.beginPath(); c.moveTo(40, 96); c.quadraticCurveTo(42, 78, 62, 80); c.quadraticCurveTo(80, 82, 84, 96); c.closePath(); fs('#cfeeff');
+    line([[78, 96], [80, 106]], 1, '#9fd8ff');
+    c.restore();
+    for (const [x, y] of [[70, 70], [88, 82]]) { line([[x - 5, y], [x + 5, y]], 0.5, '#9fd8ff'); line([[x, y - 5], [x, y + 5]], 0.5, '#9fd8ff'); }
+  },
+  snehulienka(t) { // dlhý čierny vrkoč a červené jabĺčko (zelené šaty, nie filmové)
+    body({ top: 6, h: 80, w: 34, dress: '#66bb6a', sleeve: '#66bb6a', hands: [[-40, 46], [36, 24]] });
+    poly([[-16, 6], [16, 6], [0, 22]]); fs('#ffffff', 0.8);
+    head(0, -30, 36);
+    c.beginPath(); c.arc(0, -34, 39, Math.PI * 0.95, Math.PI * 2.05); c.lineTo(30, -34); c.quadraticCurveTo(0, -58, -30, -34); c.closePath(); fs('#2b2233');
+    // vrkoč cez rameno
+    for (let i = 0; i < 6; i++) { ell(-38 + i * 0.5, -6 + i * 15, 9, 9); fs('#2b2233', 0.7); }
+    circ(-36, 86, 5); fs('#e53935', 0.6);
+    // jabĺčko
+    circ(44, 20, 15); fs('#e53935'); line([[44, 6], [46, -2]], 0.8, '#5b3a1e'); ell(52, 0, 7, 4, -0.4); fs('#43a047', 0.6);
+    circ(39, 15, 4); fs('rgba(255,255,255,0.7)', 0);
+  },
+  trpaslik(t) { // malý pán s dlhou bielou bradou, špicatou čiapkou a krompáčikom
+    c.save(); c.rotate(-0.4 + Math.sin(t * 3) * 0.06);
+    line([[44, -40], [44, 70]], 2.2, '#8d5a2b');
+    c.beginPath(); c.moveTo(14, -44); c.quadraticCurveTo(44, -66, 76, -44); c.quadraticCurveTo(44, -52, 14, -44); fs('#9e9e9e');
+    c.restore();
+    body({ top: 26, h: 58, w: 36, dress: '#8d6e63', sleeve: '#8d6e63', hands: [[-42, 60], [30, 36]], shoe: '#4e342e' });
+    rr(-36, 60, 72, 9, 3); fs('#4e342e', 0.6);
+    head(0, -12, 34);
+    // brada
+    c.beginPath(); c.moveTo(-28, -6); c.quadraticCurveTo(-30, 50, 0, 66); c.quadraticCurveTo(30, 50, 28, -6); c.quadraticCurveTo(0, 8, -28, -6); fs('#ffffff');
+    curve(-10, 6, 0, 0, 10, 6, 0.6, '#cfcfcf');
+    circ(0, -8, 8); fs('#f4a988'); // nos
+    // čiapka
+    poly([[-38, -26], [38, -26], [14, -96], [-4, -100]]); fs('#ff7043');
+    circ(-6, -100, 7); fs('#ffd23f', 0.7);
+  },
+  janko_hrasko(t) { // maličký chlapček v hrachovom struku
+    c.beginPath(); c.moveTo(-92, 24); c.quadraticCurveTo(0, 110, 92, 24); c.quadraticCurveTo(0, 50, -92, 24); fs('#7cb342');
+    c.beginPath(); c.moveTo(-86, 26); c.quadraticCurveTo(0, 0, 86, 26); c.quadraticCurveTo(0, 60, -86, 26); fs('#aed581', 0.7);
+    for (const x of [-62, -40, 34, 58]) { circ(x, 32 + Math.abs(x) * -0.08, 11); fs('#8bc34a', 0.7); }
+    // chlapček sedí v strede
+    rr(-14, -6, 28, 36, 10); fs('#e53935');
+    const wave = Math.sin(t * 6) * 0.4;
+    line([[12, 2], [30 + Math.cos(wave) * 4, -24 + Math.sin(wave) * 8]], 2.4, '#e53935'); circ(30, -24 + Math.sin(wave) * 8, 6); fs(SKIN, 0.7);
+    head(0, -28, 24);
+    c.beginPath(); c.arc(0, -32, 25, Math.PI * 1.05, Math.PI * 1.95); c.quadraticCurveTo(0, -42, -24, -36); fs('#ffd23f');
+  },
+  janko_marienka(t) { // brat a sestra sa držia za ruky pred perníkovou chalúpkou
+    rr(-70, -40, 140, 90, 6); fs('#c98a4b');
+    poly([[-84, -36], [0, -96], [84, -36]]); fs('#8d5a2b');
+    c.beginPath(); for (let i = 0; i <= 12; i++) { const x = -78 + i * 13; c.lineTo(x, -40 - (12 - Math.abs(i - 6) * 2) * 4.6 + (i % 2 ? 6 : 0)); } c.lineWidth = LW * 1.4; c.strokeStyle = '#fff'; c.stroke();
+    c.fillStyle = '#ff7eb6'; for (const [x, y] of [[-50, -20], [-20, -10], [44, -22], [56, 6], [-56, 14]]) { circ(x, y, 6); c.fill(); }
+    rr(-14, 0, 28, 50, 12); fs('#8d5a2b');
+    // deti
+    const kid = (x, girl) => {
+      body({ x, top: 46, h: 40, w: 16, dress: girl ? '#ff7eb6' : '#3fa9f5', sleeve: girl ? '#ff7eb6' : '#3fa9f5', hands: girl ? [[x - 22, 70], [x + 18, 66]] : [[x - 18, 66], [x + 22, 70]] });
+      head(x, 26, 20);
+      c.beginPath(); c.arc(x, 22, 21, Math.PI * 1.05, Math.PI * 1.95); c.quadraticCurveTo(x, 12, x - 20, 20); fs(girl ? '#e0a800' : '#8d5a2b');
+      if (girl) for (const s of [-1, 1]) { ell(x + s * 22, 30, 6, 10); fs('#e0a800', 0.7); }
+    };
+    kid(-36, false); kid(36, true);
+    line([[-14, 66], [14, 66]], 1.2, SKIN);
+  },
+  kocur(t) { // sivý pruhovaný kocúr s klobúkom s perom a vysokými čižmami
+    c.beginPath(); c.moveTo(-26, 70); c.quadraticCurveTo(-80, 60, -70, 10 + Math.sin(t * 3) * 6); c.lineWidth = LW * 3.6; c.strokeStyle = O; c.stroke(); c.lineWidth = LW * 2.6; c.strokeStyle = '#9e9e9e'; c.stroke();
+    for (const s of [-1, 1]) { rr(s * 14 - 11, 52, 22, 40, 6); fs('#8d5a2b'); ell(s * 16, 92, 16, 7); fs('#6d4c41'); rr(s * 14 - 14, 50, 28, 9, 3); fs('#a1887f', 0.7); }
+    ell(0, 30, 32, 36); fs('#a7a7a7');
+    for (const y of [10, 26, 42]) curve(-24, y, -14, y + 4, -6, y, 0.8, '#757575');
+    ell(0, 34, 16, 22); fs('#e0e0e0', 0);
+    for (const s of [-1, 1]) { line([[s * 28, 14], [s * 42, 40]], 2.6, O); line([[s * 28, 14], [s * 42, 40]], 1.8, '#a7a7a7'); }
+    for (const s of [-1, 1]) { poly([[s * 12, -44], [s * 34, -70], [s * 38, -34]]); fs('#a7a7a7'); }
+    circ(0, -24, 34); fs('#a7a7a7');
+    for (const x of [-10, 0, 10]) line([[x, -54], [x, -44]], 0.7, '#757575');
+    for (const s of [-1, 1]) { ell(s * 13, -28, 7, 9); fs('#9ccc65', 0.6); ell(s * 13, -28, 2.4, 7); fs(O, 0); }
+    poly([[-5, -14], [5, -14], [0, -9]]); fs('#f48fb1', 0.5);
+    curve(-8, -4, 0, 2, 0, -9, 0.6); curve(8, -4, 0, 2, 0, -9, 0.6);
+    for (const s of [-1, 1]) for (const d of [-4, 4]) line([[s * 14, -10 + d], [s * 40, -14 + d * 2]], 0.4);
+    // klobúk s perom
+    ell(4, -52, 52, 10, -0.08); fs('#3f51b5');
+    c.beginPath(); c.moveTo(-24, -52); c.quadraticCurveTo(-20, -86, 6, -86); c.quadraticCurveTo(30, -86, 30, -54); c.closePath(); fs('#3f51b5');
+    c.beginPath(); c.moveTo(20, -66); c.quadraticCurveTo(70, -110 + Math.sin(t * 3) * 4, 82, -74); c.quadraticCurveTo(60, -86, 20, -66); fs('#ff5252');
+  },
+  pinokio(t) { // drevený chlapček s kĺbikmi a veľmi dlhým nosom
+    const W = '#e3b07c', J = '#c98a4b';
+    for (const s of [-1, 1]) { rr(s * 12 - 6, 50, 12, 42, 5); fs(W); circ(s * 12, 70, 5); fs(J, 0.6); ell(s * 14, 92, 11, 6); fs('#8d5a2b'); }
+    rr(-24, 6, 48, 50, 10); fs(W);
+    rr(-24, 40, 48, 18, 5); fs('#43a047');
+    for (const s of [-1, 1]) { line([[s * 22, 12], [s * 42, 46]], 2.6, O); line([[s * 22, 12], [s * 42, 46]], 1.6, W); circ(s * 32, 29, 5); fs(J, 0.6); circ(s * 42, 46, 7); fs(W, 0.7); }
+    circ(0, 6, 5); fs(J, 0.6);
+    circ(0, -30, 34); fs(W);
+    for (const s of [-1, 1]) { circ(s * 12, -36, 6); fs(O, 0); circ(s * 12 + 2, -38, 2); fs('#fff', 0); }
+    circ(-18, -18, 6); fs('rgba(255,110,110,0.45)', 0);
+    curve(-14, -14, -4, -8, 4, -14, 0.8);
+    // dlhý nos
+    poly([[2, -28], [92 + Math.sin(t * 2) * 3, -26], [2, -20]]); fs(W, 0.8);
+    curve(60, -26, 64, -34, 70, -36, 0.6, '#5b8f2e'); ell(72, -38, 6, 3, -0.4); fs('#7cb342', 0); // lístok na nose
+    // jednoduchá zelená čiapka
+    c.beginPath(); c.arc(0, -40, 34, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(0, -48, -34, -42); fs('#2e7d32');
+    poly([[-6, -72], [6, -72], [0, -84]]); fs('#2e7d32', 0.6);
+  },
+  zabi_kral(t) { // žabka so zlatou korunkou a zlatou guľôčkou
+    for (const s of [-1, 1]) { ell(s * 50, 74, 30, 14); fs('#4caf50'); }
+    ell(0, 44, 58, 42); fs('#66bb6a');
+    ell(0, 56, 36, 24); fs('#c5e1a5', 0);
+    for (const s of [-1, 1]) { circ(s * 30, -6, 20); fs('#66bb6a'); circ(s * 30, -8, 12); fs('#fff', 0.7); circ(s * 30 + 2, -8, 6); fs(O, 0); }
+    curve(-26, 30, 0, 46, 26, 30, 1);
+    for (const s of [-1, 1]) { circ(s * 40, 28, 7); fs('rgba(255,110,150,0.4)', 0); }
+    crown(0, -18, 40);
+    // zlatá guľôčka
+    circ(56, 70 + Math.sin(t * 3) * 2, 16); fs('#ffc83d'); circ(51, 65, 5); fs('rgba(255,255,255,0.8)', 0);
+  },
+  ruzenka(t) { // princezná spí v posteli obrastenej ružami
+    rr(-88, -40, 26, 120, 8); fs('#b0743c'); rr(62, 0, 26, 80, 8); fs('#b0743c');
+    rr(-70, 20, 140, 50, 12); fs('#ff9ec4');
+    rr(-70, 10, 50, 26, 12); fs('#ffffff');
+    rr(-26, 16, 96, 46, 16); fs('#ffc1dc');
+    for (let x = -14; x < 64; x += 18) curve(x, 26, x + 9, 34, x + 18, 26, 0.5, '#ff7eb6');
+    head(-44, 8, 22, { closed: true });
+    c.beginPath(); c.arc(-44, 4, 23, Math.PI * 0.9, Math.PI * 2.1); c.quadraticCurveTo(-44, -10, -66, 4); fs('#e0a800');
+    crown(-44, -14, 22);
+    // popínavé ruže
+    c.beginPath(); c.moveTo(-90, 90); c.bezierCurveTo(-110, 20, -60, -40, -76, -60); c.moveTo(80, 90); c.bezierCurveTo(100, 40, 60, 10, 76, -10);
+    c.lineWidth = LW * 1.2; c.strokeStyle = '#43a047'; c.stroke();
+    for (const [x, y] of [[-96, 40], [-82, -10], [-74, -54], [92, 50], [78, 4], [-50, 86], [40, 86]]) rose(x, y, 8);
+    // zzz
+    c.font = `bold ${22}px "Trebuchet MS", sans-serif`; c.fillStyle = '#7e57c2'; c.textAlign = 'center';
+    for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i / 3) % 1; c.globalAlpha = 1 - k; c.fillText('z', -20 + k * 40, -20 - k * 50); }
+    c.globalAlpha = 1;
+  },
+  princezna_hrasok(t) { // princezná na vysokej kôpke matracov, dole maličký hrášok
+    line([[-70, 98], [70, 98]], 0.8, '#b0743c');
+    const cols = ['#ff9ec4', '#8fd3ff', '#ffd23f', '#a6e88f', '#c9a7ff', '#ffb74d'];
+    cols.forEach((col, i) => { const y = 66 - i * 15, sk = Math.sin(i * 1.7) * 4; rr(-66 + sk, y, 132, 15, 7); fs(col, 0.9); });
+    circ(-12, 89, 8); fs('#7cb342', 0.8); circ(-15, 86, 2.5); fs('rgba(255,255,255,0.8)', 0); // hrášok
+    // princezná sedí navrchu
+    const y0 = -18;
+    rr(-22, y0 - 18, 44, 26, 10); fs('#ff7eb6');
+    head(0, y0 - 42, 24, { closed: (t % 3) < 0.15 });
+    c.beginPath(); c.arc(0, y0 - 46, 25, Math.PI * 0.95, Math.PI * 2.05); c.quadraticCurveTo(0, y0 - 56, -24, y0 - 42); fs('#8d5a2b');
+    crown(0, y0 - 66, 22);
+  },
+  zlatovlaska(t) { // princezná s veľmi dlhými zlatými vlasmi až po zem
+    const sw = Math.sin(t * 2) * 4;
+    c.beginPath(); c.moveTo(-36, -50); c.quadraticCurveTo(-70 + sw, 20, -66 + sw, 96); c.lineTo(66 + sw, 96); c.quadraticCurveTo(70 + sw, 20, 36, -50); c.closePath(); fs('#ffcc33');
+    for (const x of [-52, -40, 40, 52]) curve(x * 0.7, -20, x + sw, 40, x + sw, 92, 0.6, '#e0a800');
+    body({ top: 8, h: 78, w: 30, dress: '#b39ddb', sleeve: '#b39ddb', hands: [[-36, 44], [36, 44]] });
+    head(0, -30, 34);
+    c.beginPath(); c.arc(0, -34, 36, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(0, -56, -34, -36); fs('#ffcc33');
+    crown(0, -64, 34);
+  },
+  maruska(t) { // dievča v snehu s košíkom jahôd
+    c.beginPath(); c.moveTo(-100, 100); c.quadraticCurveTo(-50, 64, 0, 80); c.quadraticCurveTo(60, 60, 100, 90); c.lineTo(100, 100); c.closePath(); fs('#ffffff');
+    for (const [x, y] of [[-76, -70], [70, -60], [-84, 10], [80, 20]]) flake(x, y + (t * 12 + x) % 30 - 15, 9, '#9fd0ff');
+    body({ top: 8, h: 74, w: 34, dress: '#3f6fd1', sleeve: '#3f6fd1', hands: [[-24, 50], [24, 50]], shoe: '#6d4c41' });
+    head(0, -30, 34);
+    c.beginPath(); c.arc(0, -32, 40, Math.PI * 0.9, Math.PI * 2.1); c.quadraticCurveTo(26, -60, 0, -64); c.quadraticCurveTo(-26, -60, -40, -24); c.closePath(); fs('#e53935');
+    poly([[-10, 6], [0, 18], [10, 6]]); fs('#e53935', 0.7);
+    // košík s jahodami
+    c.beginPath(); c.moveTo(-34, 44); c.lineTo(34, 44); c.lineTo(26, 74); c.lineTo(-26, 74); c.closePath(); fs('#c98a4b');
+    for (const [x, y] of [[-20, 40], [-4, 36], [12, 40], [24, 38], [4, 44]]) strawberry(x, y, 8);
+  },
+  vodnik(t) { // zelenkastý pán v klobúku, z kabáta mu kvapká voda
+    body({ top: 6, h: 82, w: 36, dress: '#2e7d5b', sleeve: '#2e7d5b', skin: '#a5d6a7', hands: [[-44, 40], [44, 40]], shoe: '#1b4332' });
+    for (const s of [-1, 1]) poly([[s * 4, 8], [s * 20, 8], [s * 8, 36]]); fs('#e8f5e9', 0.7);
+    line([[0, 30], [0, 80]], 0.6, '#1b4332');
+    c.fillStyle = '#ffd23f'; for (const y of [40, 56, 70]) { circ(-8, y, 3); c.fill(); }
+    // kvapky
+    for (let i = 0; i < 4; i++) { const x = -30 + i * 20, k = (t * 0.8 + i * 0.27) % 1, y = 90 + k * 14; c.globalAlpha = 1 - k;
+      c.beginPath(); c.moveTo(x, y - 7); c.quadraticCurveTo(x + 6, y + 2, x, y + 4); c.quadraticCurveTo(x - 6, y + 2, x, y - 7); fs('#4fc3f7', 0.5); }
+    c.globalAlpha = 1;
+    head(0, -26, 32, { skin: '#a5d6a7' });
+    curve(-22, -40, -4, -36, -2, -34, 0.6);
+    // klobúk
+    ell(0, -50, 46, 9); fs('#1b4332');
+    rr(-26, -96, 52, 48, 6); fs('#1b4332');
+    rr(-26, -60, 52, 8, 2); fs('#4fc3f7', 0.6);
+  },
+  snehova_kralovna(t) { // kráľovná v bielom plášti s ľadovou korunou a vločkami
+    c.beginPath(); c.moveTo(-30, -2); c.lineTo(-80, 96); c.lineTo(80, 96); c.lineTo(30, -2); c.closePath(); fs('#ffffff');
+    line([[-78, 92], [78, 92]], 2, '#8fd3ff');
+    body({ top: 8, h: 80, w: 28, dress: '#cfe9ff', sleeve: '#ffffff', skin: '#fde8e8', legs: false, hands: [[-40, 40], [40, 40]] });
+    c.beginPath(); c.arc(0, -32, 38, Math.PI, 0); c.lineTo(38, 8); c.lineTo(-38, 8); c.closePath(); fs('#e3f2fd');
+    head(0, -30, 33, { skin: '#fde8e8' });
+    c.beginPath(); c.arc(0, -34, 34, Math.PI * 1.05, Math.PI * 1.95); c.quadraticCurveTo(0, -50, -33, -40); fs('#e3f2fd');
+    // ľadová koruna
+    poly([[-30, -62], [-24, -92], [-14, -66], [0, -104], [14, -66], [24, -92], [30, -62]]); fs('#9fd8ff');
+    for (const [x, y, r] of [[-70, -60, 10], [68, -40, 12], [-78, 20, 8], [74, 40, 9], [50, -86, 7]]) flake(x, y + Math.sin(t * 1.5 + x) * 4, r, '#64b5f6');
+  },
+};
+function tale(ctx, id, x, y, size, t = 0, opts = {}) {
+  const f = TALES[id]; if (!f) return;
+  begin(ctx, x, y, size, opts.rot || 0);
+  if (opts.wave) c.rotate(Math.sin(t * 8) * 0.08);
+  f(t);
+  end();
+}
+
+return { track, tale, GROUND, TRACK_IDS: Object.keys(TRACKS), TALE_IDS: Object.keys(TALES) };
+})();

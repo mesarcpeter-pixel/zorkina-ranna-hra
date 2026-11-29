@@ -33,12 +33,12 @@ def main():
         if re.search(r'<script|on\w+=|javascript:', svg, re.I):
             sys.exit(f'{cp}.svg obsahuje skript, preskakujem')
         out[name] = svg
-    js = ('// Zorkina ranná hra – obrázky. Emoji: Twemoji (c) Twitter/X a prispievatelia, CC BY 4.0,\n'
-          '// https://github.com/jdecked/twemoji . Generuje tools/make_art.py.\n'
-          '// Stopy a rozprávkové postavy (Fáza 2) budú kreslené funkcie v tomto súbore.\n'
-          'window.EMOJI_SVG = ' + json.dumps(out, ensure_ascii=False, indent=0) + ';\n')
-    (ROOT / 'art.js').write_text(js, encoding='utf-8')
-    print(f'art.js: {len(out)} obrázkov, {len(js) / 1024:.0f} kB')
+    block = 'window.EMOJI_SVG = ' + json.dumps(out, ensure_ascii=False, indent=0) + ';'
+    p = ROOT / 'art.js'
+    src = p.read_text(encoding='utf-8')
+    src = re.sub(r'(// @@EMOJI-START\n).*?(\n// @@EMOJI-END)', lambda m: m.group(1) + block + m.group(2), src, flags=re.S)
+    p.write_text(src, encoding='utf-8')
+    print(f'art.js: {len(out)} emoji, {len(src) / 1024:.0f} kB')
 
 
 if __name__ == '__main__':
