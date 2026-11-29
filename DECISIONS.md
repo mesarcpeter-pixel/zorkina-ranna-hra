@@ -95,4 +95,13 @@ Podržať koliesko vpravo hore 3 s → príklad (napr. 7 + 8) → nastavenia: ja
 | 45 s (namerané 49 s) | 10 | 9:13 (pravidlo 9:00) | nie |
 | dieťa neodpovedá | 2 | 10:00, `TIME_UP` | nie |
 
-Záver trvá ešte asi 1 minútu, takže celá hra je 8 až 10 minút. Pri bežnom tempe 25 s sa bonus nestihne; ak ho chceme vidieť častejšie, treba skrátiť prechody medzi levelmi alebo posunúť hranicu (Fáza 5).
+Záver trvá ešte asi 20 sekúnd.
+
+### Skrátené prechody (na žiadosť Tatinka, aby sa bonus stihol pri bežnom tempe)
+
+- Pred novým levelom sa už nehrá veta `TRANS_*` – úvod levelu („Druhý level!…“) prechod ohlási sám. `TRANS_*` ostáva pri pokračovaní po prerušení.
+- Tanec víťazstva (`LEVEL_DONE_10`) trvá 4 s namiesto 8 s, dúhový prechod 1,1 s namiesto 1,5 s, karty a stopy nastúpia rýchlejšie.
+- Fakt o jednorožcovi už nezaznie povinne každé ráno pri 1. otázke (bol by stále rovnaký); fakty idú v bežnom striedaní každá druhá správna odpoveď.
+- Prechod medzi levelmi trvá 15 až 16 s (predtým 19 až 28 s).
+
+Simulácia po skrátení (`?auto=1&speed=12&pace=25`, Zorka povie „Áno“): levely skončia v 7:54, bonus sa spustí a prebehne celý (18 hviezdičiek), záver začne v 9:11. Každé „Nie“ s rozcvičkou pridá 10 až 13 s (`&nos=2` to simuluje); pri dvoch rozcvičkách sa bonus podľa pravidla 8:00 preskočí.

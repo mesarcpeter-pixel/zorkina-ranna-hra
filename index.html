@@ -772,7 +772,7 @@ let wipe = null;
 function goWipe(name, arg) { if (wipe) return; sfx.whoosh(); wipe = { t: 0, name, arg, switched: false }; }
 function drawWipe(dt) {
   if (!wipe) return;
-  wipe.t += dt / 1.5;
+  wipe.t += dt / 1.1;
   const k = easeInOut(clamp(wipe.t, 0, 1)), front = lerp(-300, W + 1400, k);
   if (!wipe.switched && front > W + 200) { wipe.switched = true; go(wipe.name, wipe.arg); }
   const left = wipe.switched ? front - 1300 : -10;
@@ -1029,7 +1029,8 @@ S.levelIntro = {
     if (!arg.resume) game.qIdx = 0;
     saveProgress('level');
     const tok = stTok;
-    const ids = arg.resume ? [pickPhrase(G.PHRASES.TRANS)] : [game.levelIdx > 0 ? pickPhrase(G.PHRASES.TRANS) : null, lvl.intro];
+    // úvod levelu sám ohlási prechod ("Druhý level!…"); veta TRANS_* iba pri pokračovaní po prerušení (kratšie prechody)
+    const ids = arg.resume ? [pickPhrase(G.PHRASES.TRANS)] : [lvl.intro];
     say(ids).then(() => { if (alive(tok)) go('question'); });
   },
   draw() {
@@ -1109,13 +1110,13 @@ S.question = {
     saveProgress('level');
     const tok = stTok;
     this.trail = null; this.runner = null; this.rumble = 0; this.subjPop = null; this.subjK = this.q.mode ? 0 : 1;
-    let delay = 550;
+    let delay = 350;
     if (this.q.mode === 'A') { // stopa sa vytlačí krok za krokom zľava doprava
-      this.trail = { t0: 0.3, n: 6 };
-      for (let i = 0; i < 6; i++) wait(300 + i * 260).then(() => alive(tok) && (this.q.item.surprise ? sfx.drum() : sfx.step()));
+      this.trail = { t0: 0.25, n: 6 };
+      for (let i = 0; i < 6; i++) wait(250 + i * 200).then(() => alive(tok) && (this.q.item.surprise ? sfx.drum() : sfx.step()));
       if (this.q.item.surprise) { this.rumble = 1.8; for (let i = 0; i < 5; i++) sfx.drum(0.2 + i * 0.3); }
-      delay = 300 + 6 * 260 + 300;
-    } else if (this.q.mode === 'B') delay = 700;
+      delay = 250 + 6 * 200 + 200;
+    } else if (this.q.mode === 'B') delay = 450;
     wait(delay).then(() => { if (alive(tok)) { this.subjPop = stT; sfx.pop(); this.ask(tok); } });
   },
   async ask(tok) {
@@ -1146,7 +1147,7 @@ S.question = {
     const label = this.voice.label(this.q, game.qIdx);
     if (label) txt(label, W / 2, 100, 34, '#fff');
     if (this.trail) {
-      const n = Math.min(this.trail.n, Math.floor((stT - this.trail.t0) / (0.26 * 1))) ;
+      const n = Math.min(this.trail.n, Math.floor((stT - this.trail.t0) / 0.2));
       const big = this.q.item.surprise;
       for (let i = 0; i < n; i++) ART.track(ctx, this.q.item.id, 70 + i * 62, 150 + (i % 2 ? -16 : 16), big ? 60 : 40, { ground: groundNow(), rot: Math.PI / 2, alpha: this.subjK > 0.5 ? 0.45 : 1 });
     }
@@ -1218,7 +1219,7 @@ S.question = {
       if (fxName === 'applause') sfx.clap();
       if (this.q.mode) { this.runner = { t: 0 }; for (let i = 0; i < 8; i++) sfx.step(0.2 + i * 0.25); }
       const fact = this.voice.fact(this.q);
-      const withFact = fact && (this.voice.factAlways || game.correctCount % 2 === 0 || this.q.item.group === 'rozprávka' || this.q.item.surprise);
+      const withFact = fact && (this.voice.factAlways || game.correctCount % 2 === 0 || this.q.item.surprise);
       await say([ok, ...this.voice.name(this.q, game.qIdx), ...(withFact ? ['FACT_PREFIX', fact] : [])]);
       if (!alive(tok)) return;
       await wait(1500);
@@ -1254,7 +1255,7 @@ S.levelDone = {
     (async () => {
       await say([lvl.done, extra]);
       if (!alive(tok)) return;
-      if (G.PHRASE_FX[extra] === 'dance') { this.dance = true; danceUntil = performance.now() + 8000 / SPEED; await wait(8000); }
+      if (G.PHRASE_FX[extra] === 'dance') { this.dance = true; danceUntil = performance.now() + 4000 / SPEED; await wait(4000); }
       if (!alive(tok)) return;
       game.levelIdx++; game.qIdx = 0;
       // po posledných leveloch bonus dňa, iba ak hra trvá menej ako 8 minút (alebo rodič nastavil "vždy")
@@ -1518,6 +1519,8 @@ if (AUTO) {
       tapAt(p.x, p.y); return;
     }
     const t = cur.targets ? cur.targets() : [];
+    // pri simulácii tempa povie Zorka "Áno" (?nos=N simuluje N-krát "Nie" a rozcvičky)
+    if (PACE && curName === 'ready' && t.length) { const no = game.nos < (+params.get('nos') || 0); const b = t.find(b => b.id === (no ? 'no' : 'yes')); if (b) { tapAt(b.x, b.y); return; } }
     if (t.length) { const p = t[Math.floor(Math.random() * t.length)]; tapAt(p.x, p.y); }
   }, 120);
   window.__sim = () => {
