@@ -108,12 +108,15 @@ const TALES = [
 
 // ---------------------------------------------------------------- 9 Bonusy (Fáza 3)
 const BONUS_BY_DAY = { 1: 'count', 4: 'count', 2: 'sound', 5: 'sound', 3: 'color', 0: 'random', 6: 'random' };
+// bonus je tiež "level" (rovnaký engine otázok), iba s 3 otázkami a bez vety LEVEL_DONE_*
 const BONUS = {
-  count: { intro: 'B_INTRO_COUNT', done: 'B_DONE' },
-  sound: { intro: 'B_INTRO_SOUND', done: 'B_DONE' },
-  color: { intro: 'B_INTRO_COLOR', done: 'B_DONE' },
+  count: { id: 'b_count', intro: 'B_INTRO_COUNT', done: 'B_DONE', picker: 'count', render: 'count', scene: 'meadow', count: 3, bonus: true },
+  sound: { id: 'b_sound', intro: 'B_INTRO_SOUND', done: 'B_DONE', picker: 'sound', render: 'sound', scene: 'farm',   count: 3, bonus: true },
+  color: { id: 'b_color', intro: 'B_INTRO_COLOR', done: 'B_DONE', picker: 'color', render: 'color', scene: 'balloons', count: 3, bonus: true },
 };
-const COUNT_THINGS = ['🍎', '🍓', '🍌', '🍐', '🍊'];
+const BONUS_SKIP_AFTER = 480; // s: po 8:00 sa bonus preskočí (SPEC 13.3)
+// veci na počítanie: ovocie a zvieratká z banky (mená obrázkov v art.js)
+const COUNT_THINGS = ['apple', 'strawberry', 'banana', 'pear', 'orange', 'duck', 'hen', 'fish', 'ladybug', 'bee', 'sheep', 'rabbit'];
 const SOUNDS = [
   { id: 'cow', difficulty: 1 }, { id: 'dog', difficulty: 1 }, { id: 'cat', difficulty: 1 },
   { id: 'duck', difficulty: 1 }, { id: 'pig', difficulty: 1 }, { id: 'sheep', difficulty: 1, like: 'goat' },
@@ -188,7 +191,8 @@ const LEVELS = [
 
 // ---------------------------------------------------------------- Nastavenia (kapitola 13.5)
 const DEFAULT_SETTINGS = {
-  animalLang: 'en', bonus: 'day', oncePerDay: true, weekend: 'play', music: true,
+  animalLang: 'en', bonus: 'day', // bonus: day | always | never | count | sound | color
+  oncePerDay: true, weekend: 'play', music: true,
   difficulty: 'normal', mascot: 'Duháčik', debug: false,
 };
 
@@ -2098,6 +2102,6 @@ const LINES = {
 };
 // @@LINES-END
 
-return { ANIMALS, TRACKS, TALES, BONUS_BY_DAY, BONUS, COUNT_THINGS, SOUNDS, COLORS, SHAPES, COMBOS,
+return { ANIMALS, TRACKS, TALES, BONUS_BY_DAY, BONUS, BONUS_SKIP_AFTER, COUNT_THINGS, SOUNDS, COLORS, SHAPES, COMBOS,
          PHRASES, WARMUPS, PHRASE_FX, LEVELS, DEFAULT_SETTINGS, LINES };
 })();

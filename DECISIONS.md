@@ -74,3 +74,25 @@ Podržať koliesko vpravo hore 3 s → príklad (napr. 7 + 8) → nastavenia: ja
 - **Fakty:** pri stopách po každej druhej správnej odpovedi (a vždy pri dinosaurovi), pri rozprávkach vždy jedna veta o rozprávke (SPEC 8).
 - **Po správnej odpovedi v Leveli 3** sa meno postavy znova neopakuje (Tatinko ho práve povedal v otázke), hneď zaznie veta o rozprávke, aby to bolo krátke.
 - **Nálepka dňa** môže byť aj rozprávková postava (`tale:<id>`).
+
+## Fáza 3: Bonusy a čas
+
+- **Bonus je tiež level** (rovnaký engine otázok) definovaný v `G.BONUS` v `data.js`. Pridá sa na koniec až po Leveli 3, ak hra trvá menej ako 8:00 (alebo rodič nastavil „vždy“). Hviezdičky bonusu (3) sa v riadku ukážu až keď bonus začne, aby pri preskočenom bonuse nesvietili prázdne hviezdy.
+- **Téma podľa dňa:** po, št počítanie; ut, pi zvuky zvierat; st farby a tvary; víkend jedna z troch podľa dátumu (stála v ten deň). Rodičovské menu: podľa dňa / vždy / nikdy / konkrétna téma. Test: `?level=bonus&bonus=count|sound|color`.
+- **Počítanie:** režimy A, B, C alebo A, A, B (náhodne podľa dňa), jedna otázka z každej ťažkosti (1–5, 6–8, 9–10). V režime A sa dá každá vec ťuknúť: rozsvieti sa, ukáže číslo a Tatinko povie číslovku. Karty majú číslicu aj bodky ako na kocke. Režim C má iba 2 karty, rozdiel aspoň 2.
+- **Zvuky zvierat:** tlačidlo 🔊 hore zopakuje zvuk koľkokrát chce. Pri ťažších otázkach je vedľa podobný zvuk (koza a ovečka, sliepka a kohút, kôň a oslík, lev a vlk). Po správnej odpovedi „To je …“ a zvuk ešte raz, karta sa trasie.
+- **Farby a tvary:** 1. otázka farba balónika (balóniky vyletia zdola, správny praskne s konfetami v jeho farbe), 2. tvar, 3. kombinovaná veta `Q_COMBO_*`. Biela farba sa v otázke na balónik nepoužíva (zle viditeľná).
+- **Fakty „Vedela si, že…“** boli hotové už vo Fáze 1–2 (každá druhá správna odpoveď, pri rozprávkach vždy).
+
+### Simulácia tempa (akceptačné kritérium Fázy 3)
+
+`?auto=1&speed=16&pace=25`: robot odpovedá tak, aby celá otázka (otázka, odpoveď, pochvala, fakt) trvala okolo 25 s, v 20 % sa raz pomýli; hlasy trvajú skutočnú dĺžku nahrávok. `window.__sim()` vráti výsledky.
+
+| Tempo na otázku | Otázok | Záver začal | Bonus |
+| --- | --- | --- | --- |
+| 20 s (namerané 23 s) | 18 | 8:40 | áno |
+| 25 s (namerané 27 s) | 15 | 8:09 | nie (levely skončili po 8:00) |
+| 45 s (namerané 49 s) | 10 | 9:13 (pravidlo 9:00) | nie |
+| dieťa neodpovedá | 2 | 10:00, `TIME_UP` | nie |
+
+Záver trvá ešte asi 1 minútu, takže celá hra je 8 až 10 minút. Pri bežnom tempe 25 s sa bonus nestihne; ak ho chceme vidieť častejšie, treba skrátiť prechody medzi levelmi alebo posunúť hranicu (Fáza 5).

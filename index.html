@@ -23,8 +23,8 @@
   <canvas id="c" width="960" height="600"></canvas>
   <div id="hint">myš alebo klávesy 1 · 2 · 3 · MEDZERNÍK = ďalej · M = hudba</div>
 </div>
-<script src="data.js?v=3"></script>
-<script src="art.js?v=2"></script>
+<script src="data.js?v=4"></script>
+<script src="art.js?v=3"></script>
 <script src="hlasy.js?v=1" onerror="window.VOICE_DATA = window.VOICE_DATA || {}"></script>
 <script>
 'use strict';
@@ -36,6 +36,7 @@ const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in windo
 const params = new URLSearchParams(location.search);
 const AUTO = params.has('auto');                       // automatický test: hra ťuká sama
 const SPEED = AUTO ? (+params.get('speed') || 12) : 1; // zrýchlený čas pri teste
+const PACE = AUTO ? +params.get('pace') || 0 : 0;      // simulácia tempa: robot odpovedá až po PACE s na otázku, hlasy trvajú skutočnú dĺžku
 let DEBUG = params.has('debug');
 const OUTLINE = '#3b1f4a';
 const PAL = { pink: '#ff7eb6', purple: '#a66bff', teal: '#3fd0c9', yellow: '#ffd23f', green: '#4caf50', card: '#fffaf0' };
@@ -198,7 +199,7 @@ function playOne(id) {
     let finished = false;
     const done = () => { if (finished) return; finished = true; if (curDone === done) curDone = null; resolve(); };
     curDone = done;
-    if (AUTO) { subtitle = { text: lineText(id), id, missing: !voices[id] }; setTimeout(done, 40); return; }
+    if (AUTO) { subtitle = { text: lineText(id), id, missing: !voices[id] }; const d = PACE ? ((window.VOICE_DUR || {})[id] || 0.4 + lineText(id).length * 0.07) * 1000 / SPEED : 40; setTimeout(done, d); return; }
     if (voices[id] && ac) {
       try {
         const src = ac.createBufferSource(); src.buffer = voices[id]; src.connect(voiceBus);
@@ -369,7 +370,49 @@ function sceneBook() {
   for (let i = 0; i < 6; i++) for (const [a, b] of [[90, 430], [530, 870]]) { ctx.beginPath(); ctx.moveTo(a, 230 + i * 48); ctx.lineTo(b, 230 + i * 48); ctx.stroke(); }
   for (let i = 0; i < 6; i++) { const x = 120 + i * 140, y = 120 + Math.sin(T * 2 + i) * 10; ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * Math.sin(T * 3 + i); ctx.fillStyle = '#fff3a0'; starPath(x, y, 9, 4); ctx.fill(); ctx.restore(); }
 }
-const SCENES = { rainbow: sceneRainbow, zoo: sceneZoo, night: sceneNight, tracks: sceneTracks, book: sceneBook };
+function sceneMeadow() { sky(); clouds(0.85, 4, 60); ctx.fillStyle = '#fff3a0'; circle(860, 80, 40); ctx.fill(); hills('#a6e88f', '#7fd36b');
+  for (let i = 0; i < 18; i++) { const x = (i * 157) % W, y = 470 + (i * 37) % 120; ctx.fillStyle = RAINBOW[i % 7]; circle(x, y, 6); ctx.fill(); ctx.fillStyle = '#fff'; circle(x, y, 2.5); ctx.fill(); } }
+function sceneFarm() {
+  sky(); clouds(0.85, 4, 60); hills('#a6e88f', '#7fd36b');
+  // stodola
+  ctx.beginPath(); ctx.moveTo(40, 470); ctx.lineTo(40, 330); ctx.lineTo(120, 270); ctx.lineTo(200, 330); ctx.lineTo(200, 470); ctx.closePath(); fillStroke('#d0573c', 4);
+  rrect(90, 390, 60, 80, 6); fillStroke('#fff3e0', 3); ctx.beginPath(); ctx.moveTo(90, 390); ctx.lineTo(150, 470); ctx.moveTo(150, 390); ctx.lineTo(90, 470); ctx.lineWidth = 3; ctx.strokeStyle = '#d0573c'; ctx.stroke();
+  for (let x = 230; x < W; x += 46) { rrect(x, 470, 14, 60, 4); fillStroke('#fff3e0', 3); }
+  ctx.fillStyle = '#fff3e0'; ctx.fillRect(220, 485, W, 9); ctx.fillRect(220, 510, W, 9);
+}
+function sceneBalloons() { sky('#7cc8ff', '#fde8ff'); clouds(0.9, 6, 70); hills('#a6e88f', '#7fd36b');
+  for (let i = 0; i < 6; i++) { const x = (i * 173 + 40) % W, y = 560 - ((T * 25 + i * 120) % 700); ctx.save(); ctx.globalAlpha = 0.35; drawBalloon(x, y, 22, RAINBOW[(i * 2) % 7]); ctx.restore(); } }
+const SCENES = { rainbow: sceneRainbow, zoo: sceneZoo, night: sceneNight, tracks: sceneTracks, book: sceneBook, meadow: sceneMeadow, farm: sceneFarm, balloons: sceneBalloons };
+// --- tvary a balóniky (bonus Farby a tvary) ---
+function drawBalloon(x, y, r, col) {
+  ctx.beginPath(); ctx.moveTo(x, y + r * 1.15); ctx.quadraticCurveTo(x - 14, y + r * 1.8, x + 6, y + r * 2.6); ctx.lineWidth = 2.5; ctx.strokeStyle = OUTLINE; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x, y, r * 0.86, r * 1.05, 0, 0, Math.PI * 2); fillStroke(col, Math.max(2, r / 16));
+  ctx.beginPath(); ctx.moveTo(x - r * 0.12, y + r * 1.18); ctx.lineTo(x + r * 0.12, y + r * 1.18); ctx.lineTo(x, y + r * 1.02); ctx.closePath(); fillStroke(col, 2);
+  ctx.beginPath(); ctx.ellipse(x - r * 0.32, y - r * 0.42, r * 0.14, r * 0.26, -0.5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+}
+function drawShape(id, x, y, r, col) {
+  ctx.beginPath();
+  const P = pts => { pts.forEach(([a, b], i) => i ? ctx.lineTo(x + a * r, y + b * r) : ctx.moveTo(x + a * r, y + b * r)); ctx.closePath(); };
+  switch (id) {
+    case 'circle': ctx.arc(x, y, r, 0, Math.PI * 2); break;
+    case 'square': P([[-0.85, -0.85], [0.85, -0.85], [0.85, 0.85], [-0.85, 0.85]]); break;
+    case 'triangle': P([[0, -1], [1, 0.8], [-1, 0.8]]); break;
+    case 'heart': ctx.moveTo(x, y + r * 0.95); ctx.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.25, x, y - r * 0.45); ctx.bezierCurveTo(x + r * 0.7, y - r * 1.25, x + r * 1.5, y - r * 0.1, x, y + r * 0.95); break;
+    case 'star': starPath(x, y, r * 1.08, r * 0.47); break;
+    case 'rectangle': P([[-1.15, -0.6], [1.15, -0.6], [1.15, 0.6], [-1.15, 0.6]]); break;
+    case 'oval': ctx.ellipse(x, y, r * 1.12, r * 0.7, 0, 0, Math.PI * 2); break;
+    case 'moon': ctx.arc(x, y, r, Math.PI * 0.35, Math.PI * 1.65); ctx.arc(x + r * 0.55, y, r * 0.78, Math.PI * 1.5, Math.PI * 0.5, true); ctx.closePath(); break;
+    case 'diamond': P([[0, -1.1], [0.8, 0], [0, 1.1], [-0.8, 0]]); break;
+    case 'hexagon': P([0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)])); break;
+  }
+  fillStroke(col, 5);
+}
+const NUM_COL = ['#e53935', '#1e63d6', '#43a047', '#ff8a1f', '#8e44d6', '#ff4fa0', '#00a7a0', '#e0a800', '#6d4c41', '#3949ab'];
+function drawDice(n, x, y, r) { // bodky ako na kocke (do 10: dva riadky po 5)
+  const per = n <= 5 ? n : Math.ceil(n / 2), rows = n <= 5 ? 1 : 2;
+  for (let i = 0; i < n; i++) { const row = Math.floor(i / per), col = i % per, inRow = row === rows - 1 ? n - per * (rows - 1) : per;
+    circle(x + (col - (inRow - 1) / 2) * r * 2.6, y + (row - (rows - 1) / 2) * r * 2.6, r); ctx.fillStyle = OUTLINE; ctx.fill(); }
+}
 
 // --- jednorožec Duháčik (vlastný dizajn: biely, dúhová hriva, veľké oči, ružové líčka) ---
 function drawUnicorn(x, y, s, o = {}) {
@@ -598,6 +641,50 @@ PICKERS.tracks = function (level) {
   return qs;
 };
 PICKERS.tales = function (level) { return pickItems(G.TALES, LEVELS.indexOf(level)); };
+const NUM_RANGE = { 1: [1, 5], 2: [6, 8], 3: [9, 10] };
+const rint = (a, b) => a + Math.floor(rand() * (b - a + 1));
+PICKERS.count = function () {
+  const kinds = rand() < 0.5 ? ['A', 'B', 'C'] : ['A', 'A', 'B'];
+  return [1, 2, 3].map((d, qi) => {
+    const kind = kinds[qi], thing = pick(G.COUNT_THINGS);
+    if (kind === 'C') { // kde je viac: dve kôpky, rozdiel aspoň 2
+      const n = rint(Math.max(3, NUM_RANGE[d][0]), NUM_RANGE[d][1]), m = Math.max(1, n - rint(2, Math.min(4, n - 1)));
+      const big = { id: 'p' + n, n, thing }, small = { id: 'p' + m, n: m, thing };
+      return { kind, d, item: big, n, thing, options: shuffle([big, small]) };
+    }
+    const n = rint(...NUM_RANGE[d]);
+    const near = shuffle([-2, -1, 1, 2].map(k => n + k).filter(k => k >= 1 && k <= 10)).slice(0, 2);
+    const opts = [n, ...near].map(k => ({ id: 'n' + k, n: k }));
+    return { kind, d, item: opts[0], n, thing, options: shuffle(opts) };
+  });
+};
+PICKERS.sound = function () {
+  const chosen = new Set();
+  return [1, 2, 3].map(d => {
+    let pool = G.SOUNDS.filter(x => x.difficulty === d && !chosen.has(x.id));
+    const item = pick(pool); chosen.add(item.id);
+    const others = shuffle(G.SOUNDS.filter(x => x.id !== item.id));
+    const like = d >= 2 && item.like ? others.filter(x => x.id === item.like) : [];
+    const opts = [item, ...like, ...others.filter(x => !like.includes(x))].slice(0, 3);
+    return { d, item, options: shuffle(opts) };
+  });
+};
+PICKERS.color = function () {
+  const col = id => G.COLORS.find(c => c.id === id);
+  // 1. farba balónika, 2. tvar, 3. kombinácia (celá veta nahratá naraz)
+  const c1 = pick(G.COLORS.filter(c => c.difficulty <= 2 && c.id !== 'white'));
+  const cOpts = [c1, ...shuffle(G.COLORS.filter(c => c.id !== c1.id && c.difficulty <= 2 && c.id !== 'white')).slice(0, 2)].map(c => ({ id: 'c_' + c.id, color: c.id, hex: c.hex }));
+  const s2 = pick(G.SHAPES.filter(x => x.difficulty <= 2)), sc = pick(G.COLORS.filter(c => c.difficulty === 1));
+  const sOpts = [s2, ...shuffle(G.SHAPES.filter(x => x.id !== s2.id)).slice(0, 2)].map(x => ({ id: 's_' + x.id, shape: x.id, hex: sc.hex }));
+  const cb = pick(G.COMBOS), otherCol = pick(G.COLORS.filter(c => c.id !== cb.color && c.difficulty <= 2 && c.id !== 'white')), otherShape = pick(G.SHAPES.filter(x => x.id !== cb.shape && x.difficulty <= 2));
+  const right = { id: 'k_' + cb.color + cb.shape, shape: cb.shape, hex: col(cb.color).hex };
+  const kOpts = [right, { id: 'k1', shape: cb.shape, hex: otherCol.hex }, { id: 'k2', shape: otherShape.id, hex: col(cb.color).hex }];
+  return [
+    { kind: 'A', d: 1, item: cOpts[0], options: shuffle(cOpts) },
+    { kind: 'B', d: 2, item: sOpts[0], options: shuffle(sOpts) },
+    { kind: 'C', d: 3, item: right, combo: cb, options: shuffle(kOpts) },
+  ];
+};
 function animalLangFor(qi) { const l = store.settings.animalLang; return l === 'mix' ? (qi % 2 ? 'sk' : 'en') : l; }
 const VOICE = {
   emoji: {
@@ -619,11 +706,37 @@ const VOICE = {
     factAlways: true, // po správnej odpovedi vždy jedna veta o rozprávke
     label() { return null; },
   },
+  count: {
+    ask(q) { return q.kind === 'A' ? ['Q_COUNT'] : q.kind === 'B' ? ['Q_NUMBER', `W_NUM_${q.n}_Q`] : ['Q_MORE']; },
+    name(q) { return ['SAY_NUMBER', `W_NUM_${q.n}`]; },
+    fact() { return null; }, label() { return null; },
+  },
+  sound: {
+    ask(q) { return ['Q_SOUND', `SND_${q.item.id.toUpperCase()}`]; },
+    name(q) { return ['SAY_THATS', `W_${q.item.id.toUpperCase()}`, `SND_${q.item.id.toUpperCase()}`]; },
+    fact() { return null; }, label() { return null; },
+  },
+  color: {
+    ask(q) { return q.kind === 'A' ? ['Q_COLOR', `W_COL_${q.item.color.toUpperCase()}_Q`] : q.kind === 'B' ? ['Q_SHAPE', `W_SHP_${q.item.shape.toUpperCase()}_Q`] : [q.combo.voice]; },
+    name() { return []; },
+    fact() { return null; }, label() { return null; },
+  },
 };
 
 // ================== HRA: stav dňa ==================
-const LEVELS = G.LEVELS.filter(l => l.ready || params.get('levels') === 'all');
-const game = { running: false, elapsed: 0, levelIdx: 0, qIdx: 0, stars: [], nos: 0, mood: null, questions: {}, correctCount: 0, timeUp: false, warmupsUsed: [] };
+const BASE_LEVELS = G.LEVELS.filter(l => l.ready || params.get('levels') === 'all');
+let LEVELS = BASE_LEVELS.slice(); // bonus dňa sa pridá na koniec, keď naň príde rad
+const game = { running: false, elapsed: 0, levelIdx: 0, qIdx: 0, stars: [], nos: 0, mood: null, questions: {}, correctCount: 0, timeUp: false, warmupsUsed: [], bonus: null };
+// téma bonusu: podľa dňa (po, št počítanie; ut, pi zvuky; st farby; víkend náhodne), alebo podľa nastavenia
+function bonusTheme() {
+  const set = params.get('bonus') || store.settings.bonus;
+  if (set === 'never') return null;
+  if (G.BONUS[set]) return set;
+  const [y, m, d] = today().split('-').map(Number), dow = new Date(y, m - 1, d).getDay();
+  const t = G.BONUS_BY_DAY[dow];
+  return t === 'random' ? ['count', 'sound', 'color'][hashStr(today()) % 3] : t;
+}
+function startBonus(theme) { game.bonus = theme; LEVELS = BASE_LEVELS.concat([G.BONUS[theme]]); }
 function totalStars() { return LEVELS.reduce((s, l) => s + l.count, 0); }
 function buildQuestions(li) {
   if (game.questions[li]) return game.questions[li];
@@ -637,7 +750,7 @@ function buildQuestions(li) {
 }
 function saveProgress(step) {
   store.progress = { date: today(), step, levelIdx: game.levelIdx, qIdx: game.qIdx, stars: game.stars, elapsed: game.elapsed,
-    nos: game.nos, mood: game.mood, correctCount: game.correctCount };
+    nos: game.nos, mood: game.mood, correctCount: game.correctCount, bonus: game.bonus };
   save();
 }
 function resumable() { const p = store.progress; return p && p.date === today() && p.step === 'level' && !dayRec().done; }
@@ -649,7 +762,7 @@ window.__trace = [];
 function go(name, arg) {
   stopVoice();
   stTok++; stT = 0; curName = name; cur = S[name];
-  window.__trace.push(name);
+  window.__trace.push(name + '@' + Math.round(game.elapsed));
   buttons = [];
   if (cur.enter) cur.enter(arg);
 }
@@ -764,11 +877,15 @@ function startGame() {
   if (dayRec().done && store.settings.oncePerDay && !params.has('fresh')) { go('locked'); return; }
   if (resumable()) {
     const p = store.progress;
-    Object.assign(game, { running: true, levelIdx: p.levelIdx, qIdx: p.qIdx, stars: p.stars || [], elapsed: p.elapsed || 0, nos: p.nos || 0, mood: p.mood, correctCount: p.correctCount || 0 });
+    Object.assign(game, { running: true, levelIdx: p.levelIdx, qIdx: p.qIdx, stars: p.stars || [], elapsed: p.elapsed || 0, nos: p.nos || 0, mood: p.mood, correctCount: p.correctCount || 0, bonus: null });
+    LEVELS = BASE_LEVELS.slice(); if (p.bonus) startBonus(p.bonus);
+    if (game.levelIdx >= LEVELS.length) { go('outro'); return; }
     go('levelIntro', { resume: true });
     return;
   }
-  Object.assign(game, { running: true, elapsed: 0, levelIdx: 0, qIdx: 0, stars: [], nos: 0, mood: null, questions: {}, correctCount: 0, timeUp: false, warmupsUsed: [] });
+  Object.assign(game, { running: true, elapsed: 0, levelIdx: 0, qIdx: 0, stars: [], nos: 0, mood: null, questions: {}, correctCount: 0, timeUp: false, warmupsUsed: [], bonus: null });
+  LEVELS = BASE_LEVELS.slice();
+  if (params.get('level') === 'bonus') { const th = bonusTheme() || 'count'; startBonus(th); game.levelIdx = LEVELS.length - 1; go('levelIntro'); return; }
   const startLevel = +params.get('level'); // test: ?level=2 skočí rovno na level
   if (startLevel > 1 && startLevel <= LEVELS.length) { game.levelIdx = startLevel - 1; go('levelIntro'); return; }
   go('intro');
@@ -920,7 +1037,7 @@ S.levelIntro = {
     const k = easeOutBack(clamp(stT / 0.8, 0, 1));
     ctx.save(); ctx.translate(W / 2, 250); ctx.scale(k, k);
     rrect(-200, -70, 400, 140, 30); fillStroke(PAL.purple, 5);
-    txt(`Level ${game.levelIdx + 1}`, 0, 0, 72, '#fff');
+    txt(this.lvl.bonus ? 'Bonus' : `Level ${game.levelIdx + 1}`, 0, 0, 72, '#fff');
     ctx.restore();
     drawUnicorn(W / 2 - 30, 560, 0.9, { pose: 'happy' });
   },
@@ -929,8 +1046,32 @@ S.levelIntro = {
 
 // ---------------- question: spoločný engine otázok ----------------
 const CARD = { w: 230, h: 250, y: 360, xs: [190, 480, 770] };
+function layoutFor(q, render) {
+  if (render === 'count' && q.kind === 'A') return { w: 200, h: 180, y: 462, xs: [230, 480, 730] };
+  if (render === 'count' && q.kind === 'C') return { w: 300, h: 300, y: 330, xs: [270, 690] };
+  if (render === 'color' && q.kind === 'A') return { w: 200, h: 290, y: 330, xs: [210, 480, 750], bare: true };
+  return CARD;
+}
 const RENDER = {
   emoji(card, x, y) { emoji(card.item.id, x, y, 160, card.state === 'right' ? Math.sin(T * 12) * 0.15 : 0); },
+  count(card, x, y, q) {
+    const n = card.item.n;
+    if (q.kind === 'A') { txt(String(n), x, y - 22, 92, NUM_COL[n - 1]); drawDice(n, x, y + 56, 7); }
+    else if (q.kind === 'B') { txt(String(n), x, y + 6, 170, NUM_COL[n - 1]); }
+    else { // kôpka vecí v karte
+      const per = n <= 4 ? n : n <= 8 ? Math.ceil(n / 2) : Math.ceil(n / 3), rows = Math.ceil(n / per), sz = Math.min(62, 250 / Math.max(per, rows));
+      for (let i = 0; i < n; i++) { const r = Math.floor(i / per), cc = i % per, inRow = r === rows - 1 ? n - per * (rows - 1) : per;
+        emoji(card.item.thing, x + (cc - (inRow - 1) / 2) * sz * 1.1, y + (r - (rows - 1) / 2) * sz * 1.1, sz, card.state === 'right' ? Math.sin(T * 10 + i) * 0.2 : 0); }
+    }
+  },
+  sound(card, x, y) {
+    const r = card.state === 'right';
+    emoji(card.item.id, x + (r ? Math.sin(T * 30) * 5 : 0), y, 160 * (r ? 1 + 0.06 * Math.sin(T * 12) : 1), r ? Math.sin(T * 14) * 0.12 : 0);
+  },
+  color(card, x, y, q) {
+    if (q.kind === 'A') { if (card.state !== 'right' || T - card.rightAt < 0.15) drawBalloon(x, y - 40, 78, card.item.hex); }
+    else drawShape(card.item.shape, x, y, 78, card.item.hex);
+  },
   track(card, x, y, q) {
     if (q.mode === 'A') emoji(card.item.id, x, y, 150, card.state === 'right' ? Math.sin(T * 12) * 0.15 : 0);
     else ART.track(ctx, card.item.id, x, y, 180, { ground: groundNow() });
@@ -952,9 +1093,19 @@ S.question = {
     const lvl = LEVELS[game.levelIdx], qs = buildQuestions(game.levelIdx);
     if (game.qIdx >= qs.length) { go('levelDone'); return; }
     this.lvl = lvl; this.q = qs[game.qIdx]; this.render = RENDER[lvl.render]; this.voice = VOICE[lvl.render];
-    this.wrong = 0; this.locked = true; this.done = false; this.hint = false; this.idle = 0; this.idleStep = 0; this.lastTap = -1;
-    this.cards = this.q.options.map((item, i) => ({ item, i, x: CARD.xs[i], state: 'idle', shake: 0, bg: PASTEL[(game.qIdx + i * 2) % PASTEL.length], pressed: 0 }));
-    this.cards.forEach((c, i) => { btn('card' + i, c.x, CARD.y, 0, { w: CARD.w, h: CARD.h, card: c }); sfx.pop(0.15 + i * 0.12); });
+    this.simWrong = false; this.wrong = 0; this.locked = true; this.done = false; this.hint = false; this.idle = 0; this.idleStep = 0; this.lastTap = -1;
+    const L = this.L = layoutFor(this.q, lvl.render);
+    this.cards = this.q.options.map((item, i) => ({ item, i, x: L.xs[i], state: 'idle', shake: 0, bg: PASTEL[(game.qIdx + i * 2) % PASTEL.length], pressed: 0 }));
+    this.cards.forEach((c, i) => { btn('card' + i, c.x, L.y, 0, { w: L.w, h: L.h, card: c }); sfx.pop(0.15 + i * 0.12); });
+    // počítanie po jednom: veci na lúčke, max 2 riadky po 5, nikdy sa neprekrývajú
+    this.things = null; this.counted = 0;
+    if (lvl.render === 'count' && this.q.kind === 'A') {
+      const n = this.q.n, per = n <= 5 ? n : Math.ceil(n / 2), rows = n <= 5 ? 1 : 2;
+      this.things = [];
+      for (let i = 0; i < n; i++) { const r = Math.floor(i / per), cc = i % per, inRow = r === rows - 1 ? n - per * (rows - 1) : per;
+        this.things.push({ x: 480 + (cc - (inRow - 1) / 2) * 120, y: (rows === 1 ? 210 : 160 + r * 112), on: 0 }); }
+    }
+    this.speaker = lvl.render === 'sound' ? { x: 480, y: 142, r: 62 } : null;
     saveProgress('level');
     const tok = stTok;
     this.trail = null; this.runner = null; this.rumble = 0; this.subjPop = null; this.subjK = this.q.mode ? 0 : 1;
@@ -1000,6 +1151,16 @@ S.question = {
       for (let i = 0; i < n; i++) ART.track(ctx, this.q.item.id, 70 + i * 62, 150 + (i % 2 ? -16 : 16), big ? 60 : 40, { ground: groundNow(), rot: Math.PI / 2, alpha: this.subjK > 0.5 ? 0.45 : 1 });
     }
     drawSubject(this.q, this.subjK);
+    if (this.things) this.things.forEach((t, i) => {
+      const k = easeOutBack(clamp((stT - 0.2 - i * 0.08) / 0.5, 0, 1));
+      if (t.on) { ctx.save(); ctx.globalAlpha = 0.55; circle(t.x, t.y, 46); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.restore(); }
+      emoji(this.q.thing, t.x, t.y + (t.on ? -Math.abs(Math.sin((T - t.at) * 8)) * 8 * clamp(1 - (T - t.at), 0, 1) : 0), 76 * k);
+      if (t.on) txt(String(t.on), t.x, t.y - 56, 34, NUM_COL[t.on - 1]);
+    });
+    if (this.speaker) {
+      const sp = this.speaker, pulse = speaking ? 1 + 0.08 * Math.sin(T * 14) : 1 + 0.03 * Math.sin(T * 3);
+      circle(sp.x, sp.y, sp.r * pulse); fillStroke('#fffaf0', 5); emoji('ui_sound', sp.x, sp.y, 80 * pulse);
+    }
     if (this.runner) { // zvieratko prebehne po lúčke a nechá za sebou stopy
       const k = clamp(this.runner.t / 2.2, 0, 1), rx = lerp(-60, W + 60, k), ry = 548;
       for (let x = 20; x < rx - 40; x += 70) ART.track(ctx, this.q.item.id, x, ry + ((x / 70) % 2 ? 12 : -10), 34, { ground: groundNow(), rot: Math.PI / 2 });
@@ -1007,21 +1168,24 @@ S.question = {
     }
     this.cards.forEach((c, i) => {
       const enter = easeOutBack(clamp((stT - i * 0.12) / 0.55, 0, 1));
-      let x = c.x, y = CARD.y + (1 - enter) * 420 + Math.sin(T * 1.6 + i * 1.7) * 4, s = 1, rot = Math.sin(T * 1.2 + i) * 0.015;
+      const L = this.L;
+      let x = c.x, y = L.y + (1 - enter) * 420 + Math.sin(T * 1.6 + i * 1.7) * (L.bare ? 10 : 4), s = 1, rot = Math.sin(T * 1.2 + i) * 0.015;
       if (c.shake > 0) x += Math.sin(c.shake * 60) * 14 * (c.shake / 0.3);
       if (c.pressed > 0) s *= 0.94;
       const isHint = this.hint && c.item === this.q.item && c.state !== 'right';
       if (isHint) { y -= Math.abs(Math.sin(T * 6)) * 26; rot = Math.sin(T * 9) * 0.12; }
       if (c.state === 'right') { s = lerp(1, 1.2, clamp((T - c.rightAt) / 0.25, 0, 1)); y -= 10; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
-      if (isHint) { ctx.save(); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(T * 6); rrect(-CARD.w / 2 - 16, -CARD.h / 2 - 16, CARD.w + 32, CARD.h + 32, 36); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.restore(); }
-      rrect(-CARD.w / 2, -CARD.h / 2, CARD.w, CARD.h, 28);
-      fillStroke(c.state === 'grey' ? '#d9d4de' : c.bg, c.state === 'right' ? 9 : 4, c.state === 'right' ? PAL.green : OUTLINE);
+      if (isHint) { ctx.save(); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(T * 6); rrect(-L.w / 2 - 16, -L.h / 2 - 16, L.w + 32, L.h + 32, 36); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.restore(); }
+      if (!L.bare) {
+        rrect(-L.w / 2, -L.h / 2, L.w, L.h, 28);
+        fillStroke(c.state === 'grey' ? '#d9d4de' : c.bg, c.state === 'right' ? 9 : 4, c.state === 'right' ? PAL.green : OUTLINE);
+      }
       ctx.globalAlpha = c.state === 'grey' ? 0.35 : 1;
       this.render(c, 0, 0, this.q);
       ctx.globalAlpha = 1;
-      if (DEBUG && c.item === this.q.item) { circle(CARD.w / 2 - 18, -CARD.h / 2 + 18, 8); ctx.fillStyle = PAL.green; ctx.fill(); }
-      if (!TOUCH) txt(String(i + 1), -CARD.w / 2 + 22, CARD.h / 2 - 22, 22, 'rgba(255,255,255,0.9)');
+      if (DEBUG && c.item === this.q.item) { circle(L.w / 2 - 18, -L.h / 2 + 18, 8); ctx.fillStyle = PAL.green; ctx.fill(); }
+      if (!TOUCH) txt(String(i + 1), -L.w / 2 + 22, L.h / 2 - 22, 22, 'rgba(255,255,255,0.9)');
       ctx.restore();
     });
     drawMascot();
@@ -1029,6 +1193,11 @@ S.question = {
   },
   async onTap(x, y, b) {
     if (this.highfive && Math.hypot(x - (W - 110), y - 470) < 80) { this.highfive = false; sfx.clap(); sparks(W - 110, 470, 24); return; }
+    if (this.speaker && !this.locked && !this.done && Math.hypot(x - this.speaker.x, y - this.speaker.y) < this.speaker.r + 10) { say(`SND_${this.q.item.id.toUpperCase()}`); this.idle = 0; return; }
+    if (this.things && !this.locked && !this.done) {
+      const t = this.things.find(t => Math.hypot(x - t.x, y - t.y) < 48);
+      if (t) { if (!t.on) { t.on = ++this.counted; t.at = T; sfx.pop(); say(`W_NUM_${t.on}`); } this.idle = 0; return; }
+    }
     if (!b || !b.card || this.done) return;
     const c = b.card; c.pressed = 0.12;
     if (this.locked || c.state === 'grey') return;
@@ -1037,10 +1206,11 @@ S.question = {
     const tok = stTok;
     if (c.item === this.q.item) {
       this.done = true; this.locked = true; c.state = 'right'; c.rightAt = T;
-      sfx.tada(); sparks(c.x, CARD.y, 20); mascotReact('jump', 2);
+      sfx.tada(); sparks(c.x, this.L.y, 20); mascotReact('jump', 2);
+      if (this.L.bare) { sfx.puk(); for (let i = 0; i < 50; i++) { const a = fx() * 7, v = 120 + fx() * 300; parts.push({ t: 'c', x: c.x, y: this.L.y - 40, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 2 + fx(), c: c.item.hex === '#ffffff' ? pick2(RAINBOW) : c.item.hex, r: fx() * 6, s: 8 + fx() * 6 }); } }
       const kind = this.wrong === 0 && !this.hint ? 'gold' : 'silver';
       const slot = LEVELS.slice(0, game.levelIdx).reduce((s, l) => s + l.count, 0) + game.qIdx;
-      flyStars.push({ x: c.x, y: CARD.y, t: 0, slot, kind });
+      flyStars.push({ x: c.x, y: this.L.y, t: 0, slot, kind });
       game.correctCount++;
       const ok = pickPhrase(G.PHRASES.OK, G.PHRASES.OK_FUNNY, 'OK_01');
       const fxName = G.PHRASE_FX[ok];
@@ -1080,13 +1250,18 @@ S.levelDone = {
     const lvl = LEVELS[game.levelIdx]; this.lvl = lvl;
     confetti(160); sfx.fanfare(); this.dance = false;
     const tok = stTok;
-    const extra = pickPhrase(G.PHRASES.LEVEL_DONE, G.PHRASES.LEVEL_DONE_FUNNY);
+    const extra = lvl.bonus ? null : pickPhrase(G.PHRASES.LEVEL_DONE, G.PHRASES.LEVEL_DONE_FUNNY);
     (async () => {
       await say([lvl.done, extra]);
       if (!alive(tok)) return;
       if (G.PHRASE_FX[extra] === 'dance') { this.dance = true; danceUntil = performance.now() + 8000 / SPEED; await wait(8000); }
       if (!alive(tok)) return;
       game.levelIdx++; game.qIdx = 0;
+      // po posledných leveloch bonus dňa, iba ak hra trvá menej ako 8 minút (alebo rodič nastavil "vždy")
+      if (game.levelIdx === BASE_LEVELS.length && !game.bonus) {
+        const th = bonusTheme();
+        if (th && (game.elapsed < G.BONUS_SKIP_AFTER || store.settings.bonus === 'always')) startBonus(th);
+      }
       saveProgress('level');
       if (game.levelIdx < LEVELS.length && game.elapsed < 540) goWipe('levelIntro'); else go('outro');
     })();
@@ -1103,7 +1278,7 @@ S.levelDone = {
 // ---------------- outro: nálepka, ohňostroj, rozlúčka ----------------
 function chooseSticker() {
   const ids = [];
-  Object.entries(game.questions).forEach(([li, qs]) => qs.forEach(q => ids.push(LEVELS[li] && LEVELS[li].render === 'tale' ? 'tale:' + q.item.id : q.item.id)));
+  Object.entries(game.questions).forEach(([li, qs]) => { const l = LEVELS[li]; if (!l || l.bonus) return; qs.forEach(q => ids.push(l.render === 'tale' ? 'tale:' + q.item.id : q.item.id)); });
   return ids.length ? ids[Math.floor(Math.random() * ids.length)] : 'unicorn';
 }
 function drawSticker(id, x, y, size) {
@@ -1201,13 +1376,14 @@ S.parent = {
       ['Jazyk zvierat: ' + { en: 'anglicky', sk: 'slovensky', mix: 'striedavo' }[s.animalLang], () => { s.animalLang = { en: 'sk', sk: 'mix', mix: 'en' }[s.animalLang]; }],
       ['Hudba: ' + (s.music ? 'zapnutá' : 'vypnutá'), () => setMusic(!s.music)],
       ['Hra raz za deň: ' + (s.oncePerDay ? 'áno' : 'nie'), () => { s.oncePerDay = !s.oncePerDay; }],
+      ['Bonus: ' + { day: 'podľa dňa', always: 'vždy', never: 'nikdy', count: 'počítanie', sound: 'zvuky', color: 'farby' }[s.bonus], () => { s.bonus = { day: 'always', always: 'never', never: 'count', count: 'sound', sound: 'color', color: 'day' }[s.bonus]; }],
       ['Ťažkosť: ' + { easy: 'ľahká', normal: 'bežná', hard: 'ťažšia' }[s.difficulty], () => { s.difficulty = { easy: 'normal', normal: 'hard', hard: 'easy' }[s.difficulty]; game.questions = {}; }],
       ['Iné otázky dnes', () => { store.seedShift[today()] = (store.seedShift[today()] || 0) + 1; game.questions = {}; this.flash = 'Otázky sa zmenili.'; }],
       ['Reštart dnešnej hry', () => { const r = dayRec(); delete r.done; store.progress = null; game.questions = {}; this.flash = 'Dnešná hra sa môže začať znova.'; }],
       ['Debug: ' + (s.debug ? 'zapnutý' : 'vypnutý'), () => { s.debug = !s.debug; DEBUG = s.debug; }],
     ];
-    this.items.forEach((it, i) => btn('m' + i, i < 4 ? 260 : 700, 150 + (i % 4) * 92, 0, { w: 400, h: 72, act: it[1] }));
-    btn('m7', 700, 150 + 3 * 92, 0, { w: 400, h: 72, act: () => { this.done = true; } });
+    this.items.forEach((it, i) => btn('m' + i, i < 5 ? 260 : 700, 130 + (i % 5) * 76, 0, { w: 400, h: 62, act: it[1] }));
+    btn('mdone', 700, 130 + 3 * 76, 0, { w: 400, h: 62, act: () => { this.done = true; } });
     btn('close', W - 60, 60, 34);
   },
   draw() {
@@ -1219,10 +1395,10 @@ S.parent = {
     } else {
       txt('Nastavenia', W / 2, 60, 40, PAL.purple, 'center', '#fff');
       this.items.forEach((it, i) => {
-        const x = i < 4 ? 260 : 700, y = 150 + (i % 4) * 92;
-        rrect(x - 200, y - 36, 400, 72, 18); fillStroke('#fffaf0', 3); txt(it[0], x, y, 24, OUTLINE, 'center', null);
+        const x = i < 5 ? 260 : 700, y = 130 + (i % 5) * 76;
+        rrect(x - 200, y - 31, 400, 62, 18); fillStroke('#fffaf0', 3); txt(it[0], x, y, 22, OUTLINE, 'center', null);
       });
-      rrect(500, 150 + 3 * 92 - 36, 400, 72, 18); fillStroke(PAL.green, 3); txt('Hotovo', 700, 150 + 3 * 92, 26, '#fff', 'center', null);
+      rrect(500, 130 + 3 * 76 - 31, 400, 62, 18); fillStroke(PAL.green, 3); txt('Hotovo', 700, 130 + 3 * 76, 26, '#fff', 'center', null);
       const days = Object.keys(store.days).sort().slice(-7);
       txt('Nálada (7 dní): ' + (days.map(d => store.days[d].mood === 'good' ? '😀' : store.days[d].mood === 'meh' ? '😕' : '·').join(' ') || '–'), W / 2, 520, 20, OUTLINE, 'center', null);
       if (this.flash) txt(this.flash, W / 2, 485, 20, PAL.green, 'center', null);
@@ -1296,7 +1472,7 @@ addEventListener('keydown', e => {
   if (n != null && buttons[n] && curName !== 'parent') tapAt(buttons[n].x, buttons[n].y);
 });
 function debugKey(e) {
-  if (e.code === 'KeyN' && curName === 'question') { const c = S.question.cards.find(c => c.item === S.question.q.item); S.question.locked = false; tapAt(c.x, CARD.y); return true; }
+  if (e.code === 'KeyN' && curName === 'question') { const c = S.question.cards.find(c => c.item === S.question.q.item); S.question.locked = false; tapAt(c.x, S.question.L.y); return true; }
   if (e.code === 'KeyO') { go('outro'); return true; }
   if (e.code === 'KeyT') { game.elapsed += 60; return true; }
   if (e.code === 'KeyR') { const r = dayRec(); delete r.done; store.progress = null; save(); location.reload(); return true; }
@@ -1333,9 +1509,22 @@ if (AUTO) {
   addEventListener('error', e => window.__errors.push(String(e.message)));
   setInterval(() => {
     if (!cur || wipe) return;
+    // simulácia tempa: celá otázka (otázka + odpoveď + pochvala) má trvať ~PACE s; dieťa sa raz za čas pomýli
+    if (PACE && curName === 'question') {
+      const q = S.question, t = q.targets();
+      if (!t.length || stT < Math.max(0, PACE - 11)) return;
+      const right = t.find(b => b.card.item === q.q.item), wrong = t.filter(b => b !== right);
+      const p = !q.simWrong && wrong.length && Math.random() < 0.2 ? (q.simWrong = true, wrong[0]) : right;
+      tapAt(p.x, p.y); return;
+    }
     const t = cur.targets ? cur.targets() : [];
     if (t.length) { const p = t[Math.floor(Math.random() * t.length)]; tapAt(p.x, p.y); }
   }, 120);
+  window.__sim = () => {
+    const tr = window.__trace.map(x => x.split('@')), qs = [];
+    tr.forEach(([n, t], i) => { if (n === 'question' && tr[i + 1]) qs.push(+tr[i + 1][1] - +t); });
+    return { elapsed: Math.round(game.elapsed), bonus: game.bonus, timeUp: game.timeUp, stars: game.stars.length, questions: qs.length, avgQ: Math.round(qs.reduce((a, b) => a + b, 0) / (qs.length || 1)), firstLevelAt: (tr.find(x => x[0] === 'levelIntro') || [])[1], outroAt: (tr.find(x => x[0] === 'outro') || [])[1] };
+  };
 }
 
 // ================== HLAVNÁ SLUČKA ==================

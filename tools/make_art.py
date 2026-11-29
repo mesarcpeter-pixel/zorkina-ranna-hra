@@ -20,6 +20,7 @@ NAMES = {
     'octopus': '1f419', 'parrot': '1f99c', 'kangaroo': '1f998', 'panda': '1f43c', 'camel': '1f42b',
     'flamingo': '1f9a9', 'dinosaur': '1f995', 'rooster': '1f413', 'goat': '1f410', 'donkey': '1facf',
     'human': '1f9d2',
+    'apple': '1f34e', 'strawberry': '1f353', 'banana': '1f34c', 'pear': '1f350', 'orange': '1f34a',
     'ui_home': '1f3e0', 'ui_book': '1f4d6', 'ui_mute': '1f507', 'ui_sound': '1f50a', 'ui_gear': '2699',
     'ui_hand': '270b', 'ui_star': '2b50', 'ui_moon': '1f319', 'ui_sun': '1f31e',
 }
