@@ -45,6 +45,8 @@ const PASTEL = ['#ffe0ef', '#e9dcff', '#d4f6f2', '#fff1bf', '#dff3d8'];
 
 // ================== UKLADANIE (localStorage) ==================
 const KEY = 'zorka_v1';
+// ?reset=1 vymaže všetko uložené (zámok dňa, album, nálady, história otázok, nastavenia) a spustí hru ako prvýkrát
+if (params.has('reset')) { try { localStorage.removeItem(KEY); } catch (e) {} location.replace(location.pathname); }
 function pad(n) { return String(n).padStart(2, '0'); }
 function dateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 function today() { return params.get('date') || dateKey(new Date()); }
