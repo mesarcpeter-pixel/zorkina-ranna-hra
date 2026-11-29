@@ -105,3 +105,16 @@ Záver trvá ešte asi 20 sekúnd.
 - Prechod medzi levelmi trvá 15 až 16 s (predtým 19 až 28 s).
 
 Simulácia po skrátení (`?auto=1&speed=12&pace=25`, Zorka povie „Áno“): levely skončia v 7:54, bonus sa spustí a prebehne celý (18 hviezdičiek), záver začne v 9:11. Každé „Nie“ s rozcvičkou pridá 10 až 13 s (`&nos=2` to simuluje); pri dvoch rozcvičkách sa bonus podľa pravidla 8:00 preskočí.
+
+## Fáza 4: Motivácia, rodičia, offline
+
+- **Séria 5 rán** sa počíta iba za pracovné dni s dohratou hrou, víkend ju nepreruší ani nepredĺži. Pri 5., 10., 15. … dni zaznie `STREAK_5`, v závere sa ukáže veľká hviezda „5“ a nálepka v albume dostane malú zlatú hviezdičku.
+- **Plná strana albumu** (každá 30. nálepka): `ALBUM_FULL`, veľká oslava a tajná nálepka – zlatý jednorožec (Duháčik so zlatou srsťou a hrivou). Ukáže sa aj v hlavičke plnej strany albumu.
+- **Album:** strany po 30 (5 × 6), listovanie šípkami, dátum pod nálepkou. Zo záveru dnešná nálepka priletí doprostred a prilepí sa na svoje miesto.
+- **Rodičovské menu** má 4 záložky: Nastavenia (všetko z SPEC 13.5), Denník (30 dní: nálada, počet „Nie“, dĺžka hry, zlaté hviezdy, súhrn a séria), Záloha (export / import JSON) a Debug (zapnutie, simulácia dňa ◀ ▶, skok na level / bonus, zoznam chýbajúcich nahrávok).
+- **Fotka Zorky pre stopu človeka** sa nerobí – rodičia 29. 11. schválili „kreslené dieťa, bez fotky“ (SPEC 15).
+- **Meno postavičky** sa zadáva cez dialóg prehliadača (je to iba pre rodičov) a ukáže sa pri Duháčikovi na úvode levelu. Hlas meno nevyslovuje (nie je nahraté).
+- **Víkend „iba album“:** v sobotu a nedeľu sa po ťuknutí na slniečko otvorí album namiesto hry.
+- **Export a import** sa spúšťajú pri zdvihnutí prsta (`pointerup`), lebo iOS Safari dovolí stiahnuť alebo vybrať súbor iba z udalosti, ktorú považuje za ťuknutie. Záloha je celý stav hry (album, denník, nastavenia, história otázok); nič sa neodosiela na internet.
+- **Offline:** `sw.js` (stale-while-revalidate) – hra sa spustí hneď z pamäte telefónu a novú verziu si stiahne na pozadí, prejaví sa pri ďalšom spustení. `manifest.webmanifest` + ikony (jednorožec z Twemoji na dúhe) – „Pridať na plochu“ spustí hru na celú obrazovku na šírku.
+- **Reset:** `?reset=1` vymaže všetko uložené v danom prehliadači.

@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#a66bff">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zorka">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Zorkina ranná hra</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1638; display: flex; align-items: center; justify-content: center;
@@ -23,8 +28,8 @@
   <canvas id="c" width="960" height="600"></canvas>
   <div id="hint">myš alebo klávesy 1 · 2 · 3 · MEDZERNÍK = ďalej · M = hudba</div>
 </div>
-<script src="data.js?v=4"></script>
-<script src="art.js?v=3"></script>
+<script src="data.js?v=5"></script>
+<script src="art.js?v=4"></script>
 <script src="hlasy.js?v=1" onerror="window.VOICE_DATA = window.VOICE_DATA || {}"></script>
 <script>
 'use strict';
@@ -49,7 +54,20 @@ const KEY = 'zorka_v1';
 if (params.has('reset')) { try { localStorage.removeItem(KEY); } catch (e) {} location.replace(location.pathname); }
 function pad(n) { return String(n).padStart(2, '0'); }
 function dateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
-function today() { return params.get('date') || dateKey(new Date()); }
+function today() {
+  if (params.get('date')) return params.get('date');
+  const d = new Date(), sh = typeof store !== 'undefined' && store.settings.debug ? (store.settings.dayShift || 0) : 0; // debug: simulácia dňa
+  d.setDate(d.getDate() + sh); return dateKey(d);
+}
+function weekday(key) { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d).getDay(); }
+const isWeekend = key => [0, 6].includes(weekday(key));
+// séria: po sebe idúce pracovné dni s dohratou hrou; víkend sériu nepreruší
+function workdayStreak() {
+  let k = today(), n = 0;
+  for (let i = 0; i < 800; i++) { if (isWeekend(k)) { k = dayShift(k, -1); continue; } if (store.days[k] && store.days[k].done) { n++; k = dayShift(k, -1); } else break; }
+  return n;
+}
+const stickerDays = () => Object.keys(store.days).filter(k => store.days[k].sticker).sort();
 function dayShift(key, n) { const [y, m, d] = key.split('-').map(Number); return dateKey(new Date(y, m - 1, d + n)); }
 let store = { settings: {}, used: {}, phr: {}, days: {}, progress: null, seedShift: {} };
 try { if (!AUTO) Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
@@ -418,6 +436,7 @@ function drawDice(n, x, y, r) { // bodky ako na kocke (do 10: dva riadky po 5)
 
 // --- jednorožec Duháčik (vlastný dizajn: biely, dúhová hriva, veľké oči, ružové líčka) ---
 function drawUnicorn(x, y, s, o = {}) {
+  const BODY = o.body || '#ffffff';
   const t = o.t != null ? o.t : T, mane = o.mane || RAINBOW, pose = o.pose || 'idle';
   ctx.save(); ctx.translate(x, y); ctx.scale(o.flip ? -s : s, s);
   let bob = 0, leg = 0, head = 0, sx = 1, sy = 1, mouth = 0, frontUp = 0, wing = 0, blink = (t % 4) < 0.12;
@@ -450,7 +469,7 @@ function drawUnicorn(x, y, s, o = {}) {
   });
   const legAt = (lx, a, up = 0) => {
     ctx.save(); ctx.translate(lx, -55); ctx.rotate(a - up * 1.1);
-    rrect(-9, 0, 18, 56 - up * 12, 7); fillStroke('#ffffff', lw);
+    rrect(-9, 0, 18, 56 - up * 12, 7); fillStroke(BODY, lw);
     rrect(-10, 44 - up * 12, 20, 13, 5); fillStroke('#c9a7ff', lw);
     ctx.restore();
   };
@@ -461,14 +480,14 @@ function drawUnicorn(x, y, s, o = {}) {
     ctx.beginPath(); ctx.ellipse(-30, -10, 45, 18, -0.4, 0, 7); fillStroke('#ffe0ef', lw); ctx.restore();
   }
   // telo
-  ctx.beginPath(); ctx.ellipse(-5, -88, 78, 44, 0, 0, Math.PI * 2); fillStroke('#ffffff', lw);
+  ctx.beginPath(); ctx.ellipse(-5, -88, 78, 44, 0, 0, Math.PI * 2); fillStroke(BODY, lw);
   legAt(28, leg, frontUp); legAt(50, -leg, frontUp * 0.6);
   // krk + hlava
   ctx.save(); ctx.translate(48, -110); ctx.rotate(head);
-  ctx.beginPath(); ctx.moveTo(-14, 18); ctx.lineTo(4, -48); ctx.lineTo(34, -40); ctx.lineTo(28, 22); ctx.closePath(); fillStroke('#ffffff', lw);
+  ctx.beginPath(); ctx.moveTo(-14, 18); ctx.lineTo(4, -48); ctx.lineTo(34, -40); ctx.lineTo(28, 22); ctx.closePath(); fillStroke(BODY, lw);
   // hriva
   mane.forEach((c, i) => { circle(-8 + i * 1.5, -58 + i * 11, 13); fillStroke(c, 0); });
-  ctx.beginPath(); ctx.ellipse(30, -62, 40, 30, 0.15, 0, 7); fillStroke('#ffffff', lw);   // hlava
+  ctx.beginPath(); ctx.ellipse(30, -62, 40, 30, 0.15, 0, 7); fillStroke(BODY, lw);   // hlava
   ctx.beginPath(); ctx.ellipse(58, -52, 20, 17, 0.2, 0, 7); fillStroke('#ffe9f3', lw);   // papuľka
   circle(62, -55, 2.6); ctx.fillStyle = OUTLINE; ctx.fill();
   if (mouth > 0) { ctx.beginPath(); ctx.ellipse(56, -40, 7, 3 + mouth * 7, 0, 0, 7); fillStroke('#c23b6b', lw * 0.6); }
@@ -477,7 +496,7 @@ function drawUnicorn(x, y, s, o = {}) {
   ctx.beginPath(); ctx.moveTo(18, -86); ctx.lineTo(34, -138); ctx.lineTo(40, -84); ctx.closePath(); fillStroke('#ffd23f', lw);
   ctx.beginPath(); for (let k = 0; k < 3; k++) { ctx.moveTo(22 + k * 3, -98 - k * 12); ctx.lineTo(39 - k * 1, -95 - k * 12); } ctx.lineWidth = lw * 0.6; ctx.strokeStyle = '#e0a800'; ctx.stroke();
   // ucho
-  ctx.beginPath(); ctx.moveTo(4, -80); ctx.lineTo(0, -112); ctx.lineTo(18, -88); ctx.closePath(); fillStroke('#ffffff', lw);
+  ctx.beginPath(); ctx.moveTo(4, -80); ctx.lineTo(0, -112); ctx.lineTo(18, -88); ctx.closePath(); fillStroke(BODY, lw);
   // oko
   if (blink) { ctx.beginPath(); ctx.moveTo(18, -66); ctx.quadraticCurveTo(28, -60, 38, -66); ctx.lineWidth = lw; ctx.strokeStyle = OUTLINE; ctx.stroke(); }
   else {
@@ -794,7 +813,7 @@ function hitButton(x, y) { return buttons.find(b => !b.off && (b.w ? Math.abs(x 
 const MUTE = { x: 42, y: 40, r: 26 }, GEAR = { x: W - 34, y: 34, r: 22 };
 let gearHold = null;
 function drawCorner() {
-  if (curName === 'boot' || curName === 'start') return;
+  if (curName === 'boot' || curName === 'start' || curName === 'parent') return;
   ctx.save(); ctx.globalAlpha = 0.85;
   circle(MUTE.x, MUTE.y, MUTE.r); fillStroke('rgba(255,255,255,0.75)', 3);
   emoji(musicOn ? 'ui_sound' : 'ui_mute', MUTE.x, MUTE.y, 30);
@@ -873,11 +892,13 @@ S.start = {
   onTap() { startGame(); },
   targets() { return [{ x: W / 2, y: 260 }]; },
 };
-function startGame() {
+function startGame(opt = {}) {
   unlockAudio(); goFullscreen(); requestWakeLock();
   musicStart();
-  if (dayRec().done && store.settings.oncePerDay && !params.has('fresh')) { go('locked'); return; }
-  if (resumable()) {
+  const forced = opt.level != null || params.has('fresh');
+  if (dayRec().done && store.settings.oncePerDay && !forced) { go('locked'); return; }
+  if (store.settings.weekend === 'album' && isWeekend(today()) && !forced) { go('album', 'weekend'); return; }
+  if (resumable() && opt.level == null) {
     const p = store.progress;
     Object.assign(game, { running: true, levelIdx: p.levelIdx, qIdx: p.qIdx, stars: p.stars || [], elapsed: p.elapsed || 0, nos: p.nos || 0, mood: p.mood, correctCount: p.correctCount || 0, bonus: null });
     LEVELS = BASE_LEVELS.slice(); if (p.bonus) startBonus(p.bonus);
@@ -887,9 +908,10 @@ function startGame() {
   }
   Object.assign(game, { running: true, elapsed: 0, levelIdx: 0, qIdx: 0, stars: [], nos: 0, mood: null, questions: {}, correctCount: 0, timeUp: false, warmupsUsed: [], bonus: null });
   LEVELS = BASE_LEVELS.slice();
-  if (params.get('level') === 'bonus') { const th = bonusTheme() || 'count'; startBonus(th); game.levelIdx = LEVELS.length - 1; go('levelIntro'); return; }
-  const startLevel = +params.get('level'); // test: ?level=2 skočí rovno na level
-  if (startLevel > 1 && startLevel <= LEVELS.length) { game.levelIdx = startLevel - 1; go('levelIntro'); return; }
+  const lv = opt.level != null ? opt.level : params.get('level'); // test: ?level=2 / bonus skočí rovno na level
+  if (lv === 'bonus') { const th = bonusTheme() || 'count'; startBonus(th); game.levelIdx = LEVELS.length - 1; go('levelIntro'); return; }
+  const startLevel = +lv;
+  if ((startLevel > 1 || opt.level === 1) && startLevel <= LEVELS.length) { game.levelIdx = startLevel - 1; go('levelIntro'); return; }
   go('intro');
 }
 
@@ -1043,6 +1065,7 @@ S.levelIntro = {
     txt(this.lvl.bonus ? 'Bonus' : `Level ${game.levelIdx + 1}`, 0, 0, 72, '#fff');
     ctx.restore();
     drawUnicorn(W / 2 - 30, 560, 0.9, { pose: 'happy' });
+    txt(store.settings.mascot || 'Duháčik', W / 2 + 150, 520, 26, '#fff');
   },
   targets() { return []; },
 };
@@ -1284,6 +1307,12 @@ function chooseSticker() {
   Object.entries(game.questions).forEach(([li, qs]) => { const l = LEVELS[li]; if (!l || l.bonus) return; qs.forEach(q => ids.push(l.render === 'tale' ? 'tale:' + q.item.id : q.item.id)); });
   return ids.length ? ids[Math.floor(Math.random() * ids.length)] : 'unicorn';
 }
+// tajná nálepka za plnú stranu albumu: zlatý jednorožec
+function drawGolden(x, y, r) {
+  ctx.save(); ctx.globalAlpha = 0.5 + 0.2 * Math.sin(T * 3); circle(x, y, r * 1.2); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.restore();
+  circle(x, y, r); fillStroke('#ffd23f', 6); circle(x, y, r * 0.84); fillStroke('#fff3c4', 3);
+  drawUnicorn(x - r * 0.08, y + r * 0.62, r / 190, { pose: 'idle', body: '#ffe27a', mane: ['#ffd23f', '#ffb300', '#ffe082', '#ffca28', '#ffd23f', '#ffb300', '#ffe082'] });
+}
 function drawSticker(id, x, y, size) {
   if (/^tale:/.test(id)) ART.tale(ctx, id.slice(5), x, y + size * 0.05, size * 1.3, T);
   else emoji(id, x, y, size);
@@ -1293,14 +1322,25 @@ S.outro = {
     const rec = dayRec();
     if (!rec.sticker) rec.sticker = chooseSticker();
     this.sticker = rec.sticker; this.showBtns = false; this.fw = 0;
-    Object.assign(rec, { done: true, mood: game.mood, nos: game.nos, dur: Math.round(game.elapsed), gold: game.stars.filter(s => s === 'gold').length });
+    const first = !rec.done;
+    Object.assign(rec, { done: true, mood: game.mood, nos: game.nos, dur: Math.round(game.elapsed), gold: game.stars.filter(s => s === 'gold').length, stars: game.stars.length });
+    // séria 5 rán (iba pracovné dni) -> bonusová hviezda do albumu; plná strana albumu (30) -> tajný zlatý jednorožec
+    this.streak = false; this.golden = false; this.showStreak = null; this.showGolden = null;
+    if (first && !isWeekend(today())) { const n = workdayStreak(); if (n > 0 && n % 5 === 0) { rec.streakStar = true; this.streak = true; } }
+    if (first && stickerDays().length % 30 === 0) { rec.golden = true; this.golden = true; }
     store.progress = null; save();
     game.running = false;
     const tok = stTok;
     const allGold = game.stars.length >= totalStars() && game.stars.every(s => s === 'gold');
     const extra = allGold ? 'OUTRO_02' : pick2(['OUTRO_03', 'OUTRO_04']);
     (async () => {
-      await say([arg.timeUp ? 'TIME_UP' : null, extra, 'OUTRO_01']);
+      await say([arg.timeUp ? 'TIME_UP' : null, extra]);
+      if (!alive(tok)) return;
+      if (this.streak) { this.showStreak = stT; sfx.fanfare(); confetti(120); await say('STREAK_5'); }
+      if (!alive(tok)) return;
+      if (this.golden) { this.showGolden = stT; sfx.fanfare(); confetti(200); await say('ALBUM_FULL'); }
+      if (!alive(tok)) return;
+      await say('OUTRO_01');
       if (!alive(tok)) return;
       this.showBtns = true;
       btn('home', 380, 500, 62); btn('album', 580, 500, 62);
@@ -1317,6 +1357,8 @@ S.outro = {
     circle(0, 0, 105); fillStroke('#ffd23f', 6); circle(0, 0, 88); fillStroke('#fffaf0', 4);
     drawSticker(this.sticker, 0, 0, 130);
     ctx.restore();
+    if (this.showStreak != null) { const k = easeOutBack(clamp((stT - this.showStreak) / 0.6, 0, 1)); starPath(170, 200, 70 * k, 33 * k); fillStroke('#ffd23f', 5); txt('5', 170, 205, 46 * k, '#fff'); }
+    if (this.showGolden != null) { const k = easeOutBack(clamp((stT - this.showGolden) / 0.8, 0, 1)); ctx.save(); ctx.translate(790, 230); ctx.scale(k, k); drawGolden(0, 0, 90); ctx.restore(); }
     if (this.showBtns) {
       for (const [id, x] of [['ui_home', 380], ['ui_book', 580]]) { circle(x, 500, 58); fillStroke('#fffaf0', 5); emoji(id, x, 500, 70); }
     }
@@ -1325,28 +1367,54 @@ S.outro = {
   targets() { return this.showBtns ? buttons : []; },
 };
 
-// ---------------- album nálepiek (jednoduchá verzia, plná vo Fáze 4) ----------------
+// ---------------- album nálepiek: strany po 30 (5 × 6), dátum pod nálepkou ----------------
 S.album = {
-  enter(from) { this.from = from; btn('back', W - 80, H - 60, 44); },
+  enter(from) {
+    this.from = from; this.days = stickerDays();
+    this.pages = Math.max(1, Math.ceil(this.days.length / 30)); this.page = this.pages - 1;
+    // keď prídeme zo záveru, dnešná nálepka priletí a prilepí sa na svoje miesto
+    this.fly = from === 'outro' && this.days[this.days.length - 1] === today() ? { t: 0, stuck: false } : null;
+    if (this.days.length && this.days.length % 30 === 0 && !this.fly) this.page = this.pages - 1;
+    btn('back', W - 70, H - 52, 40);
+    btn('prev', 52, 320, 34); btn('next', W - 52, 320, 34);
+  },
+  update(dt) { if (this.fly) { this.fly.t += dt / 1.1; if (!this.fly.stuck && this.fly.t >= 1) { this.fly.stuck = true; sfx.pop(); sparks(this.flyTo.x, this.flyTo.y, 16); } } },
+  cell(i) { const c = i % 6, r = Math.floor(i / 6); return { x: 165 + c * 126, y: 128 + r * 88 }; },
   draw() {
     sky('#ffe0ef', '#e9dcff');
-    txt('Album', W / 2, 52, 50, PAL.purple, 'center', '#fff');
-    const days = Object.keys(store.days).filter(k => store.days[k].sticker).sort().slice(-30);
+    txt('Album', W / 2, 50, 48, PAL.purple, 'center', '#fff');
+    if (this.pages > 1) txt(`${this.page + 1} / ${this.pages}`, W / 2 + 150, 54, 22, PAL.purple, 'center', '#fff');
+    const slice = this.days.slice(this.page * 30, this.page * 30 + 30);
+    if (slice.length === 30 && slice.some(k => store.days[k].golden)) { ctx.save(); ctx.translate(W / 2 - 190, 50); drawGolden(0, 0, 30); ctx.restore(); }
     for (let i = 0; i < 30; i++) {
-      const c = i % 6, r = Math.floor(i / 6), x = 145 + c * 125, y = 135 + r * 92;
-      rrect(x - 52, y - 40, 104, 82, 16); fillStroke(i < days.length ? '#fffaf0' : 'rgba(255,255,255,0.45)', 3);
-      if (i < days.length) {
-        const d = store.days[days[i]];
-        circle(x, y - 6, 28); fillStroke('#ffd23f', 3);
-        drawSticker(d.sticker, x, y - 6, 44);
-        const [, m, dd] = days[i].split('-');
-        txt(`${+dd}.${+m}.`, x, y + 30, 15, OUTLINE, 'center', null);
-      }
+      const { x, y } = this.cell(i), key = slice[i];
+      rrect(x - 54, y - 39, 108, 80, 16); fillStroke(key ? '#fffaf0' : 'rgba(255,255,255,0.45)', 3);
+      if (!key) continue;
+      const d = store.days[key], isNew = this.fly && key === today() && this.page === this.pages - 1;
+      if (isNew) { this.flyTo = { x, y: y - 6 }; if (!this.fly.stuck) continue; }
+      circle(x, y - 6, 27); fillStroke('#ffd23f', 3);
+      drawSticker(d.sticker, x, y - 6, 42);
+      const [, m, dd] = key.split('-');
+      txt(`${+dd}.${+m}.`, x, y + 29, 14, OUTLINE, 'center', null);
+      if (d.streakStar) { starPath(x + 40, y - 28, 13, 6); fillStroke('#ffd23f', 2); }
     }
-    circle(W - 80, H - 60, 40); fillStroke('#fffaf0', 4); emoji('ui_home', W - 80, H - 60, 50);
+    if (this.fly && !this.fly.stuck && this.flyTo) {
+      const k = easeInOut(clamp(this.fly.t, 0, 1)), x = lerp(W / 2, this.flyTo.x, k), y = lerp(H / 2, this.flyTo.y, k) - Math.sin(k * Math.PI) * 80, s = lerp(3, 1, k);
+      circle(x, y, 27 * s); fillStroke('#ffd23f', 3); drawSticker(store.days[today()].sticker, x, y, 42 * s);
+    }
+    ctx.globalAlpha = this.page > 0 ? 1 : 0.25; circle(52, 320, 30); fillStroke('#fffaf0', 3); txt('◀', 50, 321, 26, OUTLINE, 'center', null);
+    ctx.globalAlpha = this.page < this.pages - 1 ? 1 : 0.25; circle(W - 52, 320, 30); fillStroke('#fffaf0', 3); txt('▶', W - 50, 321, 26, OUTLINE, 'center', null);
+    ctx.globalAlpha = 1;
+    circle(W - 70, H - 52, 38); fillStroke('#fffaf0', 4); emoji('ui_home', W - 70, H - 52, 48);
   },
-  onTap(x, y, b) { if (b) go(dayRec().done && store.settings.oncePerDay ? 'locked' : 'start'); },
-  targets() { return buttons; },
+  onTap(x, y, b) {
+    if (!b) return;
+    if (b.id === 'prev') { if (this.page > 0) { this.page--; sfx.pop(); } return; }
+    if (b.id === 'next') { if (this.page < this.pages - 1) { this.page++; sfx.pop(); } return; }
+    if (this.from === 'weekend') { go('locked'); return; }
+    go(dayRec().done && store.settings.oncePerDay ? 'locked' : 'start');
+  },
+  targets() { return buttons.filter(b => b.id === 'back'); },
 };
 
 // ---------------- locked: Dovidenia zajtra ----------------
@@ -1363,31 +1431,78 @@ S.locked = {
 };
 
 // ---------------- parent: rodičovské menu (vstup: podržať koliesko 3 s + príklad) ----------------
+// Záložky: Nastavenia, Denník nálad (30 dní), Záloha (export / import JSON), Debug.
+let userAction = null; // export / import musia bežať z udalosti, ktorú prehliadač berie ako ťuknutie (pointerup)
+function exportData() {
+  const data = JSON.stringify({ app: 'zorkina-ranna-hra', version: 1, exported: new Date().toISOString(), store }, null, 1);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = `zorka-zaloha-${today()}.json`;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  S.parent.flash = 'Záloha sa stiahla do telefónu.';
+}
+function importData() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    f.text().then(t => {
+      const j = JSON.parse(t), s = j.store || j;
+      if (!s || typeof s.days !== 'object') throw new Error('bad');
+      store = Object.assign({ settings: {}, used: {}, phr: {}, days: {}, progress: null, seedShift: {} }, s);
+      store.settings = Object.assign({}, G.DEFAULT_SETTINGS, store.settings);
+      musicOn = store.settings.music; save(); window.__game.store = store;
+      S.parent.flash = `Záloha obnovená: ${stickerDays().length} nálepiek.`;
+    }).catch(() => { S.parent.flash = 'Tento súbor nie je záloha hry.'; });
+  };
+  inp.click();
+}
+function missingVoices() { return Object.keys(LINES).filter(id => !voices[id]); }
+const TABS = [['set', 'Nastavenia'], ['log', 'Denník'], ['bak', 'Záloha'], ['dbg', 'Debug']];
 S.parent = {
   enter(from) {
-    this.from = from || 'start'; this.unlocked = false;
+    this.from = from || 'start'; this.unlocked = false; this.tab = 'set'; this.flash = '';
     this.a = 6 + Math.floor(Math.random() * 4); this.b = 5 + Math.floor(Math.random() * 4);
     const right = this.a + this.b;
     this.opts = shuffle2([right, right + 1, right - 2]);
     this.opts.forEach((v, i) => btn('ans' + i, 330 + i * 150, 330, 0, { w: 120, h: 90, val: v }));
-    btn('close', W - 60, 60, 34);
+    btn('close', W - 50, 44, 30);
+  },
+  items() {
+    const s = store.settings;
+    if (this.tab === 'set') return [
+      ['Jazyk zvierat: ' + { en: 'anglicky', sk: 'slovensky', mix: 'striedavo' }[s.animalLang], () => { s.animalLang = { en: 'sk', sk: 'mix', mix: 'en' }[s.animalLang]; }],
+      ['Bonus: ' + { day: 'podľa dňa', always: 'vždy', never: 'nikdy', count: 'počítanie', sound: 'zvuky', color: 'farby a tvary' }[s.bonus], () => { s.bonus = { day: 'always', always: 'never', never: 'count', count: 'sound', sound: 'color', color: 'day' }[s.bonus]; }],
+      ['Hra raz za deň: ' + (s.oncePerDay ? 'áno' : 'nie'), () => { s.oncePerDay = !s.oncePerDay; }],
+      ['Víkend: ' + (s.weekend === 'album' ? 'iba album' : 'hrať'), () => { s.weekend = s.weekend === 'album' ? 'play' : 'album'; }],
+      ['Hudba: ' + (s.music ? 'zapnutá' : 'vypnutá'), () => setMusic(!s.music)],
+      ['Ťažkosť: ' + { easy: 'ľahká', normal: 'bežná', hard: 'ťažšia' }[s.difficulty], () => { s.difficulty = { easy: 'normal', normal: 'hard', hard: 'easy' }[s.difficulty]; game.questions = {}; }],
+      ['Iné otázky dnes', () => { store.seedShift[today()] = (store.seedShift[today()] || 0) + 1; game.questions = {}; store.progress = null; this.flash = 'Otázky na dnes sa zmenili.'; }],
+      ['Reštart dnešnej hry', () => { const r = dayRec(); delete r.done; store.progress = null; game.questions = {}; this.flash = 'Dnešná hra sa môže začať znova.'; }],
+      ['Meno postavičky: ' + s.mascot, () => { const n = prompt('Meno jednorožca:', s.mascot); if (n && n.trim()) s.mascot = n.trim().slice(0, 16); }],
+    ];
+    if (this.tab === 'bak') return [
+      ['Uložiť zálohu (export)', () => { userAction = exportData; }],
+      ['Obnoviť zo zálohy (import)', () => { userAction = importData; }],
+    ];
+    if (this.tab === 'dbg') return [
+      ['Debug: ' + (s.debug ? 'zapnutý' : 'vypnutý'), () => { s.debug = !s.debug; DEBUG = s.debug; if (!DEBUG) s.dayShift = 0; }],
+      ['Simulovať deň: ' + today() + ' ◀', () => { s.debug = DEBUG = true; s.dayShift = (s.dayShift || 0) - 1; }],
+      ['Simulovať deň: ▶ ďalší', () => { s.debug = DEBUG = true; s.dayShift = (s.dayShift || 0) + 1; }],
+      ['Simulovať deň: dnes', () => { s.dayShift = 0; }],
+      ['Skok na Level 1', () => { this.jump = 1; }],
+      ['Skok na Level 2', () => { this.jump = 2; }],
+      ['Skok na Level 3', () => { this.jump = 3; }],
+      ['Skok na bonus', () => { this.jump = 'bonus'; }],
+    ];
+    return [];
   },
   menu() {
     buttons = [];
-    const s = store.settings;
-    this.items = [
-      ['Jazyk zvierat: ' + { en: 'anglicky', sk: 'slovensky', mix: 'striedavo' }[s.animalLang], () => { s.animalLang = { en: 'sk', sk: 'mix', mix: 'en' }[s.animalLang]; }],
-      ['Hudba: ' + (s.music ? 'zapnutá' : 'vypnutá'), () => setMusic(!s.music)],
-      ['Hra raz za deň: ' + (s.oncePerDay ? 'áno' : 'nie'), () => { s.oncePerDay = !s.oncePerDay; }],
-      ['Bonus: ' + { day: 'podľa dňa', always: 'vždy', never: 'nikdy', count: 'počítanie', sound: 'zvuky', color: 'farby' }[s.bonus], () => { s.bonus = { day: 'always', always: 'never', never: 'count', count: 'sound', sound: 'color', color: 'day' }[s.bonus]; }],
-      ['Ťažkosť: ' + { easy: 'ľahká', normal: 'bežná', hard: 'ťažšia' }[s.difficulty], () => { s.difficulty = { easy: 'normal', normal: 'hard', hard: 'easy' }[s.difficulty]; game.questions = {}; }],
-      ['Iné otázky dnes', () => { store.seedShift[today()] = (store.seedShift[today()] || 0) + 1; game.questions = {}; this.flash = 'Otázky sa zmenili.'; }],
-      ['Reštart dnešnej hry', () => { const r = dayRec(); delete r.done; store.progress = null; game.questions = {}; this.flash = 'Dnešná hra sa môže začať znova.'; }],
-      ['Debug: ' + (s.debug ? 'zapnutý' : 'vypnutý'), () => { s.debug = !s.debug; DEBUG = s.debug; }],
-    ];
-    this.items.forEach((it, i) => btn('m' + i, i < 5 ? 260 : 700, 130 + (i % 5) * 76, 0, { w: 400, h: 62, act: it[1] }));
-    btn('mdone', 700, 130 + 3 * 76, 0, { w: 400, h: 62, act: () => { this.done = true; } });
-    btn('close', W - 60, 60, 34);
+    TABS.forEach(([id], i) => btn('tab_' + id, 170 + i * 190, 100, 0, { w: 176, h: 50, tab: id }));
+    this.list = this.items();
+    this.list.forEach((it, i) => btn('m' + i, i < 5 ? 255 : 705, 180 + (i % 5) * 70, 0, { w: 420, h: 58, act: it[1] }));
+    btn('close', W - 50, 44, 30);
   },
   draw() {
     sky('#f3ecff', '#ffffff');
@@ -1396,24 +1511,56 @@ S.parent = {
       txt(`${this.a} + ${this.b} = ?`, W / 2, 220, 64, OUTLINE, 'center', '#fff');
       this.opts.forEach((v, i) => { rrect(270 + i * 150, 285, 120, 90, 18); fillStroke('#fffaf0', 4); txt(String(v), 330 + i * 150, 330, 44, OUTLINE, 'center', null); });
     } else {
-      txt('Nastavenia', W / 2, 60, 40, PAL.purple, 'center', '#fff');
-      this.items.forEach((it, i) => {
-        const x = i < 5 ? 260 : 700, y = 130 + (i % 5) * 76;
-        rrect(x - 200, y - 31, 400, 62, 18); fillStroke('#fffaf0', 3); txt(it[0], x, y, 22, OUTLINE, 'center', null);
+      txt('Pre rodičov', W / 2, 42, 34, PAL.purple, 'center', '#fff');
+      TABS.forEach(([id, name], i) => { rrect(82 + i * 190, 75, 176, 50, 16); fillStroke(this.tab === id ? PAL.purple : '#fffaf0', 3); txt(name, 170 + i * 190, 101, 22, this.tab === id ? '#fff' : OUTLINE, 'center', null); });
+      this.list.forEach((it, i) => {
+        const x = i < 5 ? 255 : 705, y = 180 + (i % 5) * 70;
+        rrect(x - 210, y - 29, 420, 58, 16); fillStroke('#fffaf0', 3); txt(it[0], x, y, 21, OUTLINE, 'center', null);
       });
-      rrect(500, 130 + 3 * 76 - 31, 400, 62, 18); fillStroke(PAL.green, 3); txt('Hotovo', 700, 130 + 3 * 76, 26, '#fff', 'center', null);
-      const days = Object.keys(store.days).sort().slice(-7);
-      txt('Nálada (7 dní): ' + (days.map(d => store.days[d].mood === 'good' ? '😀' : store.days[d].mood === 'meh' ? '😕' : '·').join(' ') || '–'), W / 2, 520, 20, OUTLINE, 'center', null);
-      if (this.flash) txt(this.flash, W / 2, 485, 20, PAL.green, 'center', null);
-      txt('Emoji: Twemoji, CC BY 4.0 (github.com/jdecked/twemoji)', W / 2, 575, 14, '#7a6a88', 'center', null);
+      if (this.tab === 'log') this.drawLog();
+      if (this.tab === 'bak') {
+        ctx.font = '18px "Trebuchet MS", sans-serif'; ctx.fillStyle = OUTLINE; ctx.textAlign = 'left';
+        ['Záloha obsahuje album, denník nálad, sériu, nastavenia a históriu otázok.', 'Uloží sa ako súbor .json; na obnovu ho vyber v inom alebo novom telefóne.', 'Nič sa neodosiela na internet, všetko ostáva iba v tomto zariadení.']
+          .forEach((l, i) => ctx.fillText(l, 470, 170 + i * 28));
+      }
+      if (this.tab === 'dbg') {
+        const miss = missingVoices();
+        ctx.font = '15px "Trebuchet MS", sans-serif'; ctx.fillStyle = OUTLINE; ctx.textAlign = 'left';
+        ctx.fillText(`Chýbajúce nahrávky (${miss.length}): ${miss.slice(0, 8).join(', ')}${miss.length > 8 ? ' …' : ''}`, 40, 540);
+      }
+      if (this.flash) txt(this.flash, W / 2, 515, 20, PAL.green, 'center', null);
+      txt('Emoji: Twemoji, CC BY 4.0 (github.com/jdecked/twemoji) · bez reklám, bez zberu dát', W / 2, 580, 13, '#7a6a88', 'center', null);
     }
-    circle(W - 60, 60, 30); fillStroke('#fffaf0', 3); txt('✕', W - 60, 61, 28, OUTLINE, 'center', null);
+    circle(W - 50, 44, 26); fillStroke('#fffaf0', 3); txt('✕', W - 50, 45, 24, OUTLINE, 'center', null);
+  },
+  drawLog() {
+    const keys = Object.keys(store.days).filter(k => store.days[k].done).sort().slice(-30).reverse();
+    const all = Object.keys(store.days).filter(k => store.days[k].done);
+    txt(`Dohratých rán: ${all.length} · séria: ${workdayStreak()} · nálepiek: ${stickerDays().length} · dobrá nálada: ${all.filter(k => store.days[k].mood === 'good').length}×`, W / 2, 150, 19, OUTLINE, 'center', null);
+    ctx.font = 'bold 14px "Trebuchet MS", sans-serif'; ctx.fillStyle = '#7a6a88'; ctx.textAlign = 'left';
+    for (const x0 of [40, 500]) ['dátum', 'nálada', '„Nie“', 'čas', '★ zlaté'].forEach((h, i) => ctx.fillText(h, x0 + [0, 110, 190, 260, 340][i], 180));
+    if (!keys.length) txt('Zatiaľ žiadne dohraté ráno.', W / 2, 300, 22, OUTLINE, 'center', null);
+    keys.forEach((k, i) => {
+      const d = store.days[k], x0 = i < 15 ? 40 : 500, y = 205 + (i % 15) * 23, [, m, dd] = k.split('-');
+      ctx.font = '15px "Trebuchet MS", sans-serif'; ctx.fillStyle = OUTLINE; ctx.textAlign = 'left';
+      ctx.fillText(`${+dd}.${+m}. ${['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'][weekday(k)]}`, x0, y);
+      if (d.mood) drawSmiley(x0 + 125, y - 5, 9, d.mood, d.mood === 'meh' ? 0 : 1);
+      ctx.fillStyle = OUTLINE;
+      ctx.fillText(String(d.nos || 0), x0 + 200, y);
+      ctx.fillText(`${Math.floor((d.dur || 0) / 60)}:${pad((d.dur || 0) % 60)}`, x0 + 260, y);
+      ctx.fillText(`${d.gold || 0} / ${d.stars || 15}${d.streakStar ? '  ★5' : ''}`, x0 + 340, y);
+    });
   },
   onTap(x, y, b) {
     if (!b) return;
     if (b.id === 'close') { this.leave(); return; }
     if (!this.unlocked) { if (b.val === this.a + this.b) { this.unlocked = true; this.menu(); } else this.enter(this.from); return; }
-    if (b.act) { b.act(); save(); if (this.done) { this.leave(); return; } this.menu(); }
+    if (b.tab) { this.tab = b.tab; this.flash = ''; this.menu(); return; }
+    if (b.act) {
+      b.act(); save();
+      if (this.jump != null) { const j = this.jump; this.jump = null; save(); startGame({ level: j }); return; }
+      this.menu();
+    }
   },
   leave() { save(); go('start'); },
   targets() { return []; },
@@ -1455,6 +1602,7 @@ cv.addEventListener('pointerdown', e => {
   tapAt(x, y);
 });
 const endHold = () => { gearHold = null; };
+cv.addEventListener('pointerup', () => { if (userAction) { const f = userAction; userAction = null; f(); } });
 cv.addEventListener('pointerup', endHold); cv.addEventListener('pointercancel', endHold); cv.addEventListener('pointerleave', endHold);
 ['touchstart', 'touchmove', 'gesturestart', 'dblclick', 'contextmenu'].forEach(ev => cv.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
@@ -1563,6 +1711,10 @@ function frame(now) {
 }
 go('boot');
 requestAnimationFrame(frame);
+// offline: service worker (nie pri automatickom teste)
+if ('serviceWorker' in navigator && !AUTO && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 window.__game = { game, state: () => curName, store, missing: missingHeard };
 </script>
 </body>
