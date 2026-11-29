@@ -23,8 +23,8 @@
   <canvas id="c" width="960" height="600"></canvas>
   <div id="hint">myš alebo klávesy 1 · 2 · 3 · MEDZERNÍK = ďalej · M = hudba</div>
 </div>
-<script src="data.js?v=1"></script>
-<script src="art.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="art.js?v=2"></script>
 <script src="hlasy.js?v=1" onerror="window.VOICE_DATA = window.VOICE_DATA || {}"></script>
 <script>
 'use strict';
@@ -339,8 +339,37 @@ function sceneNight() {
   ctx.fillStyle = '#fff6c0'; circle(760, 140, 70); ctx.fill();
   ctx.fillStyle = '#25154d'; circle(800, 120, 62); ctx.fill();
 }
-const SCENES = { rainbow: sceneRainbow, zoo: sceneZoo, night: sceneNight,
-  snow: () => { sky('#bfe6ff', '#ffffff'); hills('#ffffff', '#eef6ff'); }, book: () => { sky('#c98a4b', '#8d5a2b'); } };
+// Level 2: v zime zasnežená lúčka s lesom, v lete blatistá cestička (podľa mesiaca)
+function groundNow() { const m = +today().split('-')[1]; return (m >= 11 || m <= 3) ? 'sneh' : 'blato'; }
+function pine(x, y, s, snow) {
+  ctx.fillStyle = '#6d4c41'; ctx.fillRect(x - 5 * s, y - 16 * s, 10 * s, 16 * s);
+  for (let i = 0; i < 3; i++) {
+    const w = (44 - i * 10) * s, top = y - (40 + i * 26) * s;
+    ctx.beginPath(); ctx.moveTo(x - w, y - (14 + i * 26) * s); ctx.lineTo(x, top - 20 * s); ctx.lineTo(x + w, y - (14 + i * 26) * s); ctx.closePath(); fillStroke('#2e7d5b', 3);
+    if (snow) { ctx.beginPath(); ctx.moveTo(x - w * 0.45, top + 4 * s); ctx.lineTo(x, top - 20 * s); ctx.lineTo(x + w * 0.45, top + 4 * s); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); }
+  }
+}
+function sceneTracks() {
+  const snow = groundNow() === 'sneh';
+  sky(snow ? '#a9d8ff' : '#8fd3ff', snow ? '#f2f9ff' : '#e6f7ff'); clouds(0.85, 4, 60);
+  for (const [x, y, k] of [[60, 430, 1.1], [150, 410, 0.8], [820, 420, 1], [900, 440, 1.2], [720, 405, 0.7], [250, 420, 0.6]]) pine(x, y, k, snow);
+  if (snow) hills('#ffffff', '#eef5ff');
+  else { hills('#8fdc7a', '#6cc35a'); ctx.fillStyle = '#a97e55'; ctx.beginPath(); ctx.moveTo(0, 600); ctx.quadraticCurveTo(480, 470, 960, 560); ctx.lineTo(960, 600); ctx.fill(); }
+  if (snow) for (let i = 0; i < 26; i++) { const x = (i * 137 + T * 18) % W, y = (i * 61 + T * 30) % 420; ctx.fillStyle = 'rgba(255,255,255,0.8)'; circle(x, y, 3); ctx.fill(); }
+}
+// Level 3: otvorená rozprávková kniha na drevenom stole
+function sceneBook() {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#d9a066'); g.addColorStop(1, '#a86b3a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(90,50,20,0.25)'; ctx.lineWidth = 3; for (let y = 40; y < H; y += 70) { ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(300, y + 14, 600, y - 14, W, y + 6); ctx.stroke(); }
+  // kniha
+  ctx.beginPath(); ctx.moveTo(40, 190); ctx.quadraticCurveTo(250, 160, 480, 200); ctx.quadraticCurveTo(710, 160, 920, 190); ctx.lineTo(930, 575); ctx.quadraticCurveTo(700, 545, 480, 585); ctx.quadraticCurveTo(260, 545, 30, 575); ctx.closePath(); fillStroke('#7b3fa0', 5);
+  ctx.beginPath(); ctx.moveTo(56, 180); ctx.quadraticCurveTo(260, 150, 480, 192); ctx.lineTo(480, 568); ctx.quadraticCurveTo(260, 530, 50, 560); ctx.closePath(); fillStroke('#fff6e0', 4);
+  ctx.beginPath(); ctx.moveTo(904, 180); ctx.quadraticCurveTo(700, 150, 480, 192); ctx.lineTo(480, 568); ctx.quadraticCurveTo(700, 530, 910, 560); ctx.closePath(); fillStroke('#fff6e0', 4);
+  ctx.strokeStyle = 'rgba(160,120,80,0.25)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) for (const [a, b] of [[90, 430], [530, 870]]) { ctx.beginPath(); ctx.moveTo(a, 230 + i * 48); ctx.lineTo(b, 230 + i * 48); ctx.stroke(); }
+  for (let i = 0; i < 6; i++) { const x = 120 + i * 140, y = 120 + Math.sin(T * 2 + i) * 10; ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * Math.sin(T * 3 + i); ctx.fillStyle = '#fff3a0'; starPath(x, y, 9, 4); ctx.fill(); ctx.restore(); }
+}
+const SCENES = { rainbow: sceneRainbow, zoo: sceneZoo, night: sceneNight, tracks: sceneTracks, book: sceneBook };
 
 // --- jednorožec Duháčik (vlastný dizajn: biely, dúhová hriva, veľké oči, ružové líčka) ---
 function drawUnicorn(x, y, s, o = {}) {
@@ -547,6 +576,28 @@ const PICKERS = {
     return qs;
   },
 };
+function pickItems(bank, li, special) {
+  const lvl = LEVELS[li], recent = recentCorrect(lvl.id), chosen = new Set(), qs = [];
+  diffPlan(lvl.count, false).forEach((d, qi) => {
+    let item = special && special(qi, d, chosen);
+    if (!item) {
+      let pool = bank.filter(a => a.difficulty === d && !chosen.has(a.id) && !recent.has(a.id) && !a.surprise);
+      if (!pool.length) pool = bank.filter(a => a.difficulty === d && !chosen.has(a.id) && !a.surprise);
+      item = pick(pool);
+    }
+    chosen.add(item.id);
+    qs.push({ item, d, options: shuffle([item, ...pickDistractors(bank.filter(a => !a.surprise), item, d)]) });
+  });
+  return qs;
+}
+PICKERS.tracks = function (level) {
+  const li = LEVELS.indexOf(level);
+  // otázka 5 môže byť s 25 % šancou dinosaurus ako vtipné prekvapenie
+  const qs = pickItems(G.TRACKS, li, (qi, d) => qi === level.count - 1 && rand() < 0.25 ? G.TRACKS.find(t => t.surprise) : null);
+  qs.forEach((q, qi) => { q.mode = qi % 2 === 0 ? 'A' : 'B'; }); // A: stopa -> zvieratká, B: zvieratko -> stopy
+  return qs;
+};
+PICKERS.tales = function (level) { return pickItems(G.TALES, LEVELS.indexOf(level)); };
 function animalLangFor(qi) { const l = store.settings.animalLang; return l === 'mix' ? (qi % 2 ? 'sk' : 'en') : l; }
 const VOICE = {
   emoji: {
@@ -555,10 +606,23 @@ const VOICE = {
     fact(q) { const id = 'FACT_' + q.item.id.toUpperCase(); return LINES[id] ? id : null; },
     label(q, qi) { return animalLangFor(qi) === 'en' ? `Ktoré zvieratko je ${q.item.en[0].toUpperCase() + q.item.en.slice(1)}?` : `Ktoré zvieratko je ${q.item.sk}?`; },
   },
+  track: {
+    ask(q) { return q.mode === 'A' ? ['Q_TRACK_WHO'] : ['Q_TRACK_WHICH', `W_${q.item.id.toUpperCase()}`, 'Q_TRACK_WHICH_2']; },
+    name(q) { return q.mode === 'A' ? ['SAY_THATS', `W_${q.item.id.toUpperCase()}`] : []; },
+    fact(q) { const id = 'FACT_TRACK_' + q.item.id.toUpperCase(); return LINES[id] ? id : null; },
+    label() { return null; },
+  },
+  tale: {
+    ask(q) { return ['Q_TALE', `W_${q.item.id.toUpperCase()}_Q`]; },
+    name() { return []; },
+    fact(q) { const id = 'FACT_TALE_' + q.item.id.toUpperCase(); return LINES[id] ? id : null; },
+    factAlways: true, // po správnej odpovedi vždy jedna veta o rozprávke
+    label() { return null; },
+  },
 };
 
 // ================== HRA: stav dňa ==================
-const LEVELS = G.LEVELS.filter(l => l.ready);
+const LEVELS = G.LEVELS.filter(l => l.ready || params.get('levels') === 'all');
 const game = { running: false, elapsed: 0, levelIdx: 0, qIdx: 0, stars: [], nos: 0, mood: null, questions: {}, correctCount: 0, timeUp: false, warmupsUsed: [] };
 function totalStars() { return LEVELS.reduce((s, l) => s + l.count, 0); }
 function buildQuestions(li) {
@@ -705,6 +769,8 @@ function startGame() {
     return;
   }
   Object.assign(game, { running: true, elapsed: 0, levelIdx: 0, qIdx: 0, stars: [], nos: 0, mood: null, questions: {}, correctCount: 0, timeUp: false, warmupsUsed: [] });
+  const startLevel = +params.get('level'); // test: ?level=2 skočí rovno na level
+  if (startLevel > 1 && startLevel <= LEVELS.length) { game.levelIdx = startLevel - 1; go('levelIntro'); return; }
   go('intro');
 }
 
@@ -865,7 +931,22 @@ S.levelIntro = {
 const CARD = { w: 230, h: 250, y: 360, xs: [190, 480, 770] };
 const RENDER = {
   emoji(card, x, y) { emoji(card.item.id, x, y, 160, card.state === 'right' ? Math.sin(T * 12) * 0.15 : 0); },
+  track(card, x, y, q) {
+    if (q.mode === 'A') emoji(card.item.id, x, y, 150, card.state === 'right' ? Math.sin(T * 12) * 0.15 : 0);
+    else ART.track(ctx, card.item.id, x, y, 180, { ground: groundNow() });
+  },
+  tale(card, x, y) { ART.tale(ctx, card.item.id, x, y + 4, 215, T, { wave: card.state === 'right' }); },
 };
+// "predmet" otázky v Leveli 2: veľká stopa (režim A) alebo zvieratko (režim B) v medailóne hore
+function drawSubject(q, k) {
+  if (!q.mode) return;
+  const x = 480, y = 145, r = 74 * k;
+  if (r < 2) return;
+  ctx.save(); ctx.globalAlpha = 0.35; circle(x, y, r + 10); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+  circle(x, y, r); fillStroke(groundNow() === 'sneh' ? '#ffffff' : '#e8cfa8', 5);
+  if (q.mode === 'A') ART.track(ctx, q.item.id, x, y, 128 * k, { ground: groundNow() });
+  else emoji(q.item.id, x, y, 118 * k);
+}
 S.question = {
   enter() {
     const lvl = LEVELS[game.levelIdx], qs = buildQuestions(game.levelIdx);
@@ -876,7 +957,15 @@ S.question = {
     this.cards.forEach((c, i) => { btn('card' + i, c.x, CARD.y, 0, { w: CARD.w, h: CARD.h, card: c }); sfx.pop(0.15 + i * 0.12); });
     saveProgress('level');
     const tok = stTok;
-    wait(550).then(() => alive(tok) && this.ask(tok));
+    this.trail = null; this.runner = null; this.rumble = 0; this.subjPop = null; this.subjK = this.q.mode ? 0 : 1;
+    let delay = 550;
+    if (this.q.mode === 'A') { // stopa sa vytlačí krok za krokom zľava doprava
+      this.trail = { t0: 0.3, n: 6 };
+      for (let i = 0; i < 6; i++) wait(300 + i * 260).then(() => alive(tok) && (this.q.item.surprise ? sfx.drum() : sfx.step()));
+      if (this.q.item.surprise) { this.rumble = 1.8; for (let i = 0; i < 5; i++) sfx.drum(0.2 + i * 0.3); }
+      delay = 300 + 6 * 260 + 300;
+    } else if (this.q.mode === 'B') delay = 700;
+    wait(delay).then(() => { if (alive(tok)) { this.subjPop = stT; sfx.pop(); this.ask(tok); } });
   },
   async ask(tok) {
     this.locked = true;
@@ -886,6 +975,9 @@ S.question = {
   },
   update(dt) {
     for (const c of this.cards) { c.shake = Math.max(0, c.shake - dt); c.pressed = Math.max(0, c.pressed - dt); }
+    if (this.rumble > 0) this.rumble -= dt;
+    if (this.subjPop != null) this.subjK = easeOutBack(clamp((stT - this.subjPop) / 0.5, 0, 1));
+    if (this.runner) this.runner.t += dt;
     if (this.locked || this.done || speaking) return;
     this.idle += dt;
     if (this.idle > 12) { // bez reakcie 12 s: zopakuj otázku, po ďalších 12 s rozsvieť správnu kartu
@@ -896,8 +988,23 @@ S.question = {
     }
   },
   draw() {
-    SCENES[this.lvl.scene](); drawStarsRow();
-    txt(this.voice.label(this.q, game.qIdx), W / 2, 100, 34, '#fff');
+    if (this.rumble > 0) { ctx.save(); ctx.translate(Math.sin(T * 50) * 6 * this.rumble, Math.cos(T * 43) * 4 * this.rumble); }
+    SCENES[this.lvl.scene]();
+    if (this.rumble > 0) ctx.restore();
+    drawStarsRow();
+    const label = this.voice.label(this.q, game.qIdx);
+    if (label) txt(label, W / 2, 100, 34, '#fff');
+    if (this.trail) {
+      const n = Math.min(this.trail.n, Math.floor((stT - this.trail.t0) / (0.26 * 1))) ;
+      const big = this.q.item.surprise;
+      for (let i = 0; i < n; i++) ART.track(ctx, this.q.item.id, 70 + i * 62, 150 + (i % 2 ? -16 : 16), big ? 60 : 40, { ground: groundNow(), rot: Math.PI / 2, alpha: this.subjK > 0.5 ? 0.45 : 1 });
+    }
+    drawSubject(this.q, this.subjK);
+    if (this.runner) { // zvieratko prebehne po lúčke a nechá za sebou stopy
+      const k = clamp(this.runner.t / 2.2, 0, 1), rx = lerp(-60, W + 60, k), ry = 548;
+      for (let x = 20; x < rx - 40; x += 70) ART.track(ctx, this.q.item.id, x, ry + ((x / 70) % 2 ? 12 : -10), 34, { ground: groundNow(), rot: Math.PI / 2 });
+      emoji(this.q.item.id, rx, ry - 22 - Math.abs(Math.sin(this.runner.t * 12)) * 16, 76);
+    }
     this.cards.forEach((c, i) => {
       const enter = easeOutBack(clamp((stT - i * 0.12) / 0.55, 0, 1));
       let x = c.x, y = CARD.y + (1 - enter) * 420 + Math.sin(T * 1.6 + i * 1.7) * 4, s = 1, rot = Math.sin(T * 1.2 + i) * 0.015;
@@ -911,7 +1018,7 @@ S.question = {
       rrect(-CARD.w / 2, -CARD.h / 2, CARD.w, CARD.h, 28);
       fillStroke(c.state === 'grey' ? '#d9d4de' : c.bg, c.state === 'right' ? 9 : 4, c.state === 'right' ? PAL.green : OUTLINE);
       ctx.globalAlpha = c.state === 'grey' ? 0.35 : 1;
-      this.render(c, 0, 0);
+      this.render(c, 0, 0, this.q);
       ctx.globalAlpha = 1;
       if (DEBUG && c.item === this.q.item) { circle(CARD.w / 2 - 18, -CARD.h / 2 + 18, 8); ctx.fillStyle = PAL.green; ctx.fill(); }
       if (!TOUCH) txt(String(i + 1), -CARD.w / 2 + 22, CARD.h / 2 - 22, 22, 'rgba(255,255,255,0.9)');
@@ -939,8 +1046,9 @@ S.question = {
       const fxName = G.PHRASE_FX[ok];
       if (fxName === 'highfive') this.highfive = true;
       if (fxName === 'applause') sfx.clap();
+      if (this.q.mode) { this.runner = { t: 0 }; for (let i = 0; i < 8; i++) sfx.step(0.2 + i * 0.25); }
       const fact = this.voice.fact(this.q);
-      const withFact = fact && (game.correctCount % 2 === 0 || this.q.item.group === 'rozprávka');
+      const withFact = fact && (this.voice.factAlways || game.correctCount % 2 === 0 || this.q.item.group === 'rozprávka' || this.q.item.surprise);
       await say([ok, ...this.voice.name(this.q, game.qIdx), ...(withFact ? ['FACT_PREFIX', fact] : [])]);
       if (!alive(tok)) return;
       await wait(1500);
@@ -994,8 +1102,13 @@ S.levelDone = {
 
 // ---------------- outro: nálepka, ohňostroj, rozlúčka ----------------
 function chooseSticker() {
-  const ids = Object.values(game.questions).flat().map(q => q.item.id);
+  const ids = [];
+  Object.entries(game.questions).forEach(([li, qs]) => qs.forEach(q => ids.push(LEVELS[li] && LEVELS[li].render === 'tale' ? 'tale:' + q.item.id : q.item.id)));
   return ids.length ? ids[Math.floor(Math.random() * ids.length)] : 'unicorn';
+}
+function drawSticker(id, x, y, size) {
+  if (/^tale:/.test(id)) ART.tale(ctx, id.slice(5), x, y + size * 0.05, size * 1.3, T);
+  else emoji(id, x, y, size);
 }
 S.outro = {
   enter(arg = {}) {
@@ -1024,7 +1137,7 @@ S.outro = {
     const k = easeOutBack(clamp(stT / 1.2, 0, 1)), sy = lerp(-200, 260, k);
     ctx.save(); ctx.translate(W / 2, sy); ctx.rotate((1 - k) * 2);
     circle(0, 0, 105); fillStroke('#ffd23f', 6); circle(0, 0, 88); fillStroke('#fffaf0', 4);
-    emoji(this.sticker, 0, 0, 130);
+    drawSticker(this.sticker, 0, 0, 130);
     ctx.restore();
     if (this.showBtns) {
       for (const [id, x] of [['ui_home', 380], ['ui_book', 580]]) { circle(x, 500, 58); fillStroke('#fffaf0', 5); emoji(id, x, 500, 70); }
@@ -1047,7 +1160,7 @@ S.album = {
       if (i < days.length) {
         const d = store.days[days[i]];
         circle(x, y - 6, 28); fillStroke('#ffd23f', 3);
-        emoji(d.sticker, x, y - 6, 44);
+        drawSticker(d.sticker, x, y - 6, 44);
         const [, m, dd] = days[i].split('-');
         txt(`${+dd}.${+m}.`, x, y + 30, 15, OUTLINE, 'center', null);
       }

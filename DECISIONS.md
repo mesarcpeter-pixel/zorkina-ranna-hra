@@ -62,3 +62,15 @@ Podržať koliesko vpravo hore 3 s → príklad (napr. 7 + 8) → nastavenia: ja
 - **Poradie súborov** podľa času nahratia (metadáta `creation_time`), nie podľa mena. Novší súbor má pri tej istej vete prednosť, takže dodatočné nahrávky stačí pridať do `recordings/raw/`.
 - **Zarovnanie** je semi-globálne: každý súbor môže pokrývať ľubovoľný súvislý úsek scenára (nezáleží, ktoré sedenie v ňom je). Ak sa dve vety zliali do jedného kúsku (ticho kratšie ako 1 s), kúsok sa rozdelí na najväčšej medzere medzi slovami.
 - `recordings/raw/` (pôvodné nahrávky) a `recordings/cache/` sa do repozitára nedávajú (súkromné, veľké). Do repozitára ide `hlasy.js`, `recordings/REPORT.md` a `recordings/manifest.json`.
+
+## Fáza 2: Levely 2 a 3
+
+- **Kresby** sú v `art.js` ako canvas funkcie `ART.track()` a `ART.tale()` (vektor, žiadne obrázky), náhľad všetkých v `gallery.html`. Postavy majú jeden jasný atribút zo SPEC 8.2; farby úmyselne nie filmové (Snehulienka v zelených šatách, Pinokio so zelenou čiapkou bez pera, Kocúr sivý s modrým klobúkom).
+- **Levely 2 a 3 sa zapnú až po schválení galérie** (`ready: true` v `data.js`). Dovtedy sa dajú vyskúšať s `?levels=all`, rovno na level skočí `?levels=all&level=2`.
+- **Podobné stopy:** banka stôp má skupiny (labka, kopyto, vták, ruka, malé, iné). Ľahká otázka dáva distraktory z iných skupín (nikdy mačka so psom), ťažká z tej istej.
+- **Režim A** (otázky 1, 3, 5): stopa sa vytlačí krok za krokom zľava, potom sa ukáže veľká v medailóne. **Režim B** (2, 4): v medailóne zvieratko, dole tri stopy. Po správnej odpovedi zvieratko prebehne po lúčke a nechá za sebou stopy.
+- **Dinosaurus** je iba prekvapenie na 5. otázke (25 %), s dunením a trasením obrazovky; v bežnom výbere nie je.
+- **Podklad stôp podľa mesiaca:** november až marec sneh, inak blatistá cestička (SPEC 12.3).
+- **Fakty:** pri stopách po každej druhej správnej odpovedi (a vždy pri dinosaurovi), pri rozprávkach vždy jedna veta o rozprávke (SPEC 8).
+- **Po správnej odpovedi v Leveli 3** sa meno postavy znova neopakuje (Tatinko ho práve povedal v otázke), hneď zaznie veta o rozprávke, aby to bolo krátke.
+- **Nálepka dňa** môže byť aj rozprávková postava (`tale:<id>`).

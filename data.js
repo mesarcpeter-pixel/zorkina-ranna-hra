@@ -62,24 +62,24 @@ const ANIMALS = [
 ];
 
 // ---------------------------------------------------------------- 7.1 Stopy (Fáza 2)
-// draw = návod na kresbu v art.js; ground = sneh | blato | piesok
+// draw = návod na kresbu v art.js; ground = sneh | blato | piesok; group = podobné stopy (ťažšie otázky ich dajú vedľa seba)
 const TRACKS = [
-  { id: 'cat',      difficulty: 1, ground: 'sneh',   draw: 'okrúhly vankúšik + 4 okrúhle prsty, bez pazúrikov' },
-  { id: 'dog',      difficulty: 1, ground: 'sneh',   draw: 'oválny vankúšik + 4 prsty, pred každým prstom malý pazúrik' },
-  { id: 'duck',     difficulty: 1, ground: 'blato',  draw: 'trojuholník s 3 prstami dopredu a plachtou medzi nimi' },
-  { id: 'hen',      difficulty: 1, ground: 'blato',  draw: '3 tenké čiary dopredu + 1 krátka dozadu, tvar šípky' },
-  { id: 'human',    difficulty: 1, ground: 'piesok', draw: 'bosá noha: chodidlo + 5 prstov, palec najväčší' },
-  { id: 'bear',     difficulty: 1, ground: 'sneh',   draw: 'veľká široká labka + 5 prstov s dlhými pazúrmi' },
-  { id: 'horse',    difficulty: 2, ground: 'blato',  draw: 'písmeno U, podkova, bez prstov' },
-  { id: 'cow',      difficulty: 2, ground: 'blato',  draw: 'dve polky srdca vedľa seba, široké a okrúhle' },
-  { id: 'deer',     difficulty: 2, ground: 'sneh',   draw: 'dve úzke špicaté kvapky, srdiečko hore nohami' },
-  { id: 'rabbit',   difficulty: 2, ground: 'sneh',   draw: '2 dlhé ovály vpredu vedľa seba, 2 malé krúžky za nimi pod sebou' },
-  { id: 'snake',    difficulty: 2, ground: 'piesok', draw: 'dlhá vlnovka v piesku' },
-  { id: 'elephant', difficulty: 2, ground: 'piesok', draw: 'veľký kruh so 4 malými nechtíkmi na okraji' },
-  { id: 'mouse',    difficulty: 3, ground: 'sneh',   draw: 'drobné hviezdičky v pároch + tenká čiara chvosta' },
-  { id: 'fox',      difficulty: 3, ground: 'sneh',   draw: 'ovál ako psia, ale užšia, stopy v jednej rovnej rade' },
-  { id: 'hedgehog', difficulty: 3, ground: 'blato',  draw: 'maličká labka s 5 tenkými prstami ako ruka' },
-  { id: 'dinosaur', difficulty: 3, ground: 'blato',  draw: 'obrovská stopa s 3 hrubými prstami a pazúrmi', surprise: true },
+  { id: 'cat',      group: 'labka', difficulty: 1, ground: 'sneh',   draw: 'okrúhly vankúšik + 4 okrúhle prsty, bez pazúrikov' },
+  { id: 'dog',      group: 'labka', difficulty: 1, ground: 'sneh',   draw: 'oválny vankúšik + 4 prsty, pred každým prstom malý pazúrik' },
+  { id: 'duck',     group: 'vtak', difficulty: 1, ground: 'blato',  draw: 'trojuholník s 3 prstami dopredu a plachtou medzi nimi' },
+  { id: 'hen',      group: 'vtak', difficulty: 1, ground: 'blato',  draw: '3 tenké čiary dopredu + 1 krátka dozadu, tvar šípky' },
+  { id: 'human',    group: 'ruka', difficulty: 1, ground: 'piesok', draw: 'bosá noha: chodidlo + 5 prstov, palec najväčší' },
+  { id: 'bear',     group: 'ruka', difficulty: 1, ground: 'sneh',   draw: 'veľká široká labka + 5 prstov s dlhými pazúrmi' },
+  { id: 'horse',    group: 'kopyto', difficulty: 2, ground: 'blato',  draw: 'písmeno U, podkova, bez prstov' },
+  { id: 'cow',      group: 'kopyto', difficulty: 2, ground: 'blato',  draw: 'dve polky srdca vedľa seba, široké a okrúhle' },
+  { id: 'deer',     group: 'kopyto', difficulty: 2, ground: 'sneh',   draw: 'dve úzke špicaté kvapky, srdiečko hore nohami' },
+  { id: 'rabbit',   group: 'male', difficulty: 2, ground: 'sneh',   draw: '2 dlhé ovály vpredu vedľa seba, 2 malé krúžky za nimi pod sebou' },
+  { id: 'snake',    group: 'ine', difficulty: 2, ground: 'piesok', draw: 'dlhá vlnovka v piesku' },
+  { id: 'elephant', group: 'ine', difficulty: 2, ground: 'piesok', draw: 'veľký kruh so 4 malými nechtíkmi na okraji' },
+  { id: 'mouse',    group: 'male', difficulty: 3, ground: 'sneh',   draw: 'drobné hviezdičky v pároch + tenká čiara chvosta' },
+  { id: 'fox',      group: 'labka', difficulty: 3, ground: 'sneh',   draw: 'ovál ako psia, ale užšia, stopy v jednej rovnej rade' },
+  { id: 'hedgehog', group: 'ruka', difficulty: 3, ground: 'blato',  draw: 'maličká labka s 5 tenkými prstami ako ruka' },
+  { id: 'dinosaur', group: 'ine', difficulty: 3, ground: 'blato',  draw: 'obrovská stopa s 3 hrubými prstami a pazúrmi', surprise: true },
 ];
 
 // ---------------------------------------------------------------- 8.2 Rozprávkové postavy (Fáza 2)
@@ -182,7 +182,7 @@ const PHRASE_FX = { OK_08: 'highfive', OK_13: 'applause', LEVEL_DONE_10: 'dance'
 // picker = funkcia výberu otázok v index.html, render = spôsob kreslenia kariet, scene = pozadie
 const LEVELS = [
   { id: 'animals', intro: 'L1_INTRO', done: 'L1_DONE', picker: 'animals', render: 'emoji', scene: 'zoo', count: 5, ready: true },
-  { id: 'tracks',  intro: 'L2_INTRO', done: 'L2_DONE', picker: 'tracks',  render: 'track', scene: 'snow', count: 5, ready: false },
+  { id: 'tracks',  intro: 'L2_INTRO', done: 'L2_DONE', picker: 'tracks',  render: 'track', scene: 'tracks', count: 5, ready: false },
   { id: 'tales',   intro: 'L3_INTRO', done: 'L3_DONE', picker: 'tales',   render: 'tale',  scene: 'book', count: 5, ready: false },
 ];
 
