@@ -118,3 +118,9 @@ Simulácia po skrátení (`?auto=1&speed=12&pace=25`, Zorka povie „Áno“): l
 - **Export a import** sa spúšťajú pri zdvihnutí prsta (`pointerup`), lebo iOS Safari dovolí stiahnuť alebo vybrať súbor iba z udalosti, ktorú považuje za ťuknutie. Záloha je celý stav hry (album, denník, nastavenia, história otázok); nič sa neodosiela na internet.
 - **Offline:** `sw.js` (stale-while-revalidate) – hra sa spustí hneď z pamäte telefónu a novú verziu si stiahne na pozadí, prejaví sa pri ďalšom spustení. `manifest.webmanifest` + ikony (jednorožec z Twemoji na dúhe) – „Pridať na plochu“ spustí hru na celú obrazovku na šírku.
 - **Reset:** `?reset=1` vymaže všetko uložené v danom prehliadači.
+
+## Predfinálny mix otázok (30. 11. 2026)
+
+- `SEED_SALT` v `data.js` premieša výber a poradie otázok vo všetkých témach pre každý deň; témy, ťažkosti a pravidlá ostávajú. Zvolená soľ `mix1079`: dnešné správne odpovede sa neprekrývajú s nedeľou (29. 11.), keď sa hra testovala, a dnes nepadne stopa človeka (slovo „dieťatko“ zatiaľ nie je nahraté).
+- Ďalšie premiešanie = iba zmena `SEED_SALT`.
+- **Aktualizácie apky:** service worker (`zorka-v2`) berie hru a otázky najprv z internetu (max 4 s), až potom z pamäte; hlasy a ikony ostávajú z pamäte so stiahnutím na pozadí. Keď nová verzia prevezme riadenie počas načítania alebo na slniečku, hra sa raz sama obnoví. Telefón, ktorý mal ešte starý service worker (`zorka-v1`), uvidí novú verziu až pri druhom spustení.

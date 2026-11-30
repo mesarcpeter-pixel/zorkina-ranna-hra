@@ -115,6 +115,8 @@ const BONUS = {
   color: { id: 'b_color', intro: 'B_INTRO_COLOR', done: 'B_DONE', picker: 'color', render: 'color', scene: 'balloons', count: 3, bonus: true },
 };
 const BONUS_SKIP_AFTER = 480; // s: po 8:00 sa bonus preskočí (SPEC 13.3)
+// Soľ náhodnosti: zmena premieša výber a poradie otázok vo všetkých témach pre každý deň (témy a pravidlá ostanú).
+const SEED_SALT = 'mix1079'; // 30. 11. 2026: predfinálny mix pred prvým ránom so Zorkou
 // veci na počítanie: ovocie a zvieratká z banky (mená obrázkov v art.js)
 const COUNT_THINGS = ['apple', 'strawberry', 'banana', 'pear', 'orange', 'duck', 'hen', 'fish', 'ladybug', 'bee', 'sheep', 'rabbit'];
 const SOUNDS = [
@@ -2103,5 +2105,5 @@ const LINES = {
 // @@LINES-END
 
 return { ANIMALS, TRACKS, TALES, BONUS_BY_DAY, BONUS, BONUS_SKIP_AFTER, COUNT_THINGS, SOUNDS, COLORS, SHAPES, COMBOS,
-         PHRASES, WARMUPS, PHRASE_FX, LEVELS, DEFAULT_SETTINGS, LINES };
+         PHRASES, WARMUPS, PHRASE_FX, LEVELS, DEFAULT_SETTINGS, LINES, SEED_SALT };
 })();

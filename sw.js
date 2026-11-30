@@ -1,8 +1,11 @@
 // Zorkina ranná hra – service worker: hra funguje aj bez Wi‑Fi.
-// Stratégia "stale-while-revalidate": hra sa spustí hneď z pamäte telefónu a na pozadí si stiahne novú verziu
-// (tá sa prejaví pri ďalšom spustení). Pri zmene zoznamu súborov zvýš verziu CACHE.
-const CACHE = 'zorka-v1';
+//  - hra a otázky (index.html, data.js, art.js): najprv internet (max 4 s), inak pamäť telefónu
+//    -> každá oprava sa prejaví hneď pri ďalšom spustení
+//  - hlasy (6 MB) a ikony: hneď z pamäte, nová verzia sa stiahne na pozadí (šetrí mobilné dáta)
+// Pri zmene zoznamu súborov zvýš verziu CACHE.
+const CACHE = 'zorka-v2';
 const FILES = ['./', 'index.html', 'data.js', 'art.js', 'hlasy.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const FRESH = /(\/|index\.html|data\.js|art\.js)$/;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -10,17 +13,21 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+const keyOf = url => { const u = new URL(url); return u.pathname.endsWith('/') ? './' : u.origin + u.pathname; };
 self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async cache => {
+    const net = fetch(req, { cache: 'no-cache' }).then(res => { if (res && res.ok) cache.put(keyOf(req.url), res.clone()); return res; }).catch(() => null);
     const hit = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(res => {
-      if (res && res.ok) cache.put(new URL(req.url).pathname.endsWith('/') ? './' : req.url.split('?')[0], res.clone());
-      return res;
-    }).catch(() => null);
+    if (FRESH.test(url.pathname) || req.mode === 'navigate') {
+      const timeout = new Promise(r => setTimeout(() => r(null), 4000));
+      const res = await Promise.race([net, timeout]);
+      if (res) return res;
+      if (hit) return hit;
+      return (await net) || cache.match('index.html') || Response.error();
+    }
     if (hit) { e.waitUntil(net); return hit; }
-    const res = await net;
-    return res || (req.mode === 'navigate' ? cache.match('index.html') : Response.error());
+    return (await net) || Response.error();
   }));
 });
